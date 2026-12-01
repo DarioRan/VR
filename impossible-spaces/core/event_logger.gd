@@ -19,6 +19,7 @@ extends Node
 ##   poi_collected   {"poi_id": "..."}    tour task
 ##   piece_collected {"piece_id": 6}      painting pieces (1 to 9)
 ##   puzzle_solved   {"id": "P1"}         PuzzleState (P1, P2, safe, exit...)
+##   code_entered    {"id": "P2", "ok": false, "entry": "1234"}  every keypad OK (safe, exit lock)
 ##   debug_locomotion_used                DebugLocomotion, once per session
 
 const HEADER := "t_ms,participant,technique,room,event,head_x,head_z,data"

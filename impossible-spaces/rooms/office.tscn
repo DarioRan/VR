@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://rooms/office.gd" id="1_office"]
 [ext_resource type="Script" path="res://connectors/portal.gd" id="2_portal"]
+[ext_resource type="PackedScene" path="res://extension/puzzles/office_safe/office_safe.tscn" id="3_safe"]
+[ext_resource type="Script" path="res://extension/puzzles/office_safe/code_clue.gd" id="4_clue"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_floor"]
 albedo_color = Color(0.55, 0.45, 0.35, 1)
@@ -15,10 +17,8 @@ albedo_color = Color(0.42, 0.3, 0.2, 1)
 [sub_resource type="StandardMaterial3D" id="Mat_shelf"]
 albedo_color = Color(0.35, 0.25, 0.17, 1)
 
-[sub_resource type="StandardMaterial3D" id="Mat_safe_slot"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(1, 0.6, 0.1, 0.35)
+[sub_resource type="StandardMaterial3D" id="Mat_paper"]
+albedo_color = Color(0.97, 0.95, 0.7, 1)
 
 [sub_resource type="StandardMaterial3D" id="Mat_portal_surface"]
 transparency = 1
@@ -26,8 +26,9 @@ cull_mode = 2
 shading_mode = 0
 albedo_color = Color(0.62, 0.3, 0.85, 0.35)
 
-[sub_resource type="BoxMesh" id="Mesh_safe_slot"]
-size = Vector3(0.4, 0.5, 0.4)
+[sub_resource type="BoxMesh" id="Mesh_paper"]
+material = SubResource("Mat_paper")
+size = Vector3(0.2, 0.16, 0.004)
 
 [sub_resource type="BoxMesh" id="Mesh_portal_post"]
 size = Vector3(0.06, 2.2, 0.06)
@@ -50,7 +51,8 @@ Origin = centre of the taped square, x east, north = -z.
 Room: x -1.0 to +1.0, z -1.2 to +0.45 (2.0 x 1.65 m, gain 1.0). The lobby strip is south of z +0.45.
 One lane, x -0.375 to +0.375, kept clear: Door_lobby (0, +0.45) -> ReturnPortal (0, -0.17) -> safe front (0, -0.8).
 ReturnPortal: one-way, walk south through it -> lobby. Closed until open_return_portal() (after the pickup).
-SafeSlot: the P2 safe scene goes here, at the north end of the lane, facing south.
+SafeSlot: the P2 safe, at the north end of the lane, facing south. Opening it opens the return portal
+(stand-in until piece pickup exists). CodeClue: static code note above the desk (until the portal window).
 Furniture only outside the lane: desk on the west wall, shelf on the east wall."
 
 [node name="Geometry" type="CSGCombiner3D" parent="."]
@@ -130,7 +132,21 @@ mesh = SubResource("Mesh_portal_surface")
 [node name="SafeSlot" type="Marker3D" parent="."]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -1)
 
-[node name="Placeholder" type="MeshInstance3D" parent="SafeSlot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
-mesh = SubResource("Mesh_safe_slot")
-surface_material_override/0 = SubResource("Mat_safe_slot")
+[node name="OfficeSafe" parent="SafeSlot" instance=ExtResource("3_safe")]
+
+[node name="CodeClue" type="Label3D" parent="." node_paths=PackedStringArray("safe")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.994, 1.35, -0.55)
+pixel_size = 0.0005
+text = "SAFE
+? ? ? ?"
+font_size = 64
+outline_size = 0
+modulate = Color(0.1, 0.1, 0.15, 1)
+script = ExtResource("4_clue")
+safe = NodePath("../SafeSlot/OfficeSafe")
+
+[node name="Paper" type="MeshInstance3D" parent="CodeClue"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.003)
+mesh = SubResource("Mesh_paper")
+
+[connection signal="solved" from="SafeSlot/OfficeSafe" to="." method="open_return_portal"]
