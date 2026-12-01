@@ -1,0 +1,302 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://rooms/room.gd" id="room"]
+[ext_resource type="Script" path="res://lobby_prototype/gate.gd" id="gate"]
+
+[sub_resource type="StandardMaterial3D" id="mat1"]
+albedo_color = Color(0.51,0.30,0.15,1)
+
+[sub_resource type="BoxMesh" id="mesh1"]
+material = SubResource("mat1")
+size = Vector3(2.5, 0.07, 2.5)
+
+[sub_resource type="StandardMaterial3D" id="mat2"]
+albedo_color = Color(0.82,0.78,0.70,1)
+
+[sub_resource type="BoxMesh" id="mesh2"]
+material = SubResource("mat2")
+size = Vector3(0.05, 2.3, 2.5)
+
+[sub_resource type="StandardMaterial3D" id="mat3"]
+albedo_color = Color(0.82,0.78,0.70,1)
+
+[sub_resource type="BoxMesh" id="mesh3"]
+material = SubResource("mat3")
+size = Vector3(0.05, 2.3, 2.5)
+
+[sub_resource type="StandardMaterial3D" id="mat4"]
+albedo_color = Color(0.82,0.78,0.70,1)
+
+[sub_resource type="BoxMesh" id="mesh4"]
+material = SubResource("mat4")
+size = Vector3(2.58, 2.3, 0.05)
+
+[sub_resource type="StandardMaterial3D" id="mat5"]
+albedo_color = Color(0.82,0.78,0.70,1)
+
+[sub_resource type="BoxMesh" id="mesh5"]
+material = SubResource("mat5")
+size = Vector3(2.58, 2.3, 0.05)
+
+[sub_resource type="StandardMaterial3D" id="mat6"]
+albedo_color = Color(0.22,0.45,0.32,1)
+
+[sub_resource type="BoxMesh" id="mesh6"]
+material = SubResource("mat6")
+size = Vector3(0.56, 0.86, 1.7)
+
+[sub_resource type="StandardMaterial3D" id="mat7"]
+albedo_color = Color(0.92,0.91,0.85,1)
+
+[sub_resource type="BoxMesh" id="mesh7"]
+material = SubResource("mat7")
+size = Vector3(0.64, 0.05, 1.74)
+
+[sub_resource type="StandardMaterial3D" id="mat8"]
+albedo_color = Color(0.55,0.60,0.59,1)
+
+[sub_resource type="BoxMesh" id="mesh8"]
+material = SubResource("mat8")
+size = Vector3(0.04, 0.035, 0.16)
+
+[sub_resource type="StandardMaterial3D" id="mat9"]
+albedo_color = Color(0.55,0.60,0.59,1)
+
+[sub_resource type="BoxMesh" id="mesh9"]
+material = SubResource("mat9")
+size = Vector3(0.04, 0.035, 0.16)
+
+[sub_resource type="StandardMaterial3D" id="mat10"]
+albedo_color = Color(0.55,0.60,0.59,1)
+
+[sub_resource type="BoxMesh" id="mesh10"]
+material = SubResource("mat10")
+size = Vector3(0.04, 0.035, 0.16)
+
+[sub_resource type="StandardMaterial3D" id="mat11"]
+albedo_color = Color(0.13,0.16,0.17,1)
+
+[sub_resource type="BoxMesh" id="mesh11"]
+material = SubResource("mat11")
+size = Vector3(0.47, 0.03, 0.48)
+
+[sub_resource type="StandardMaterial3D" id="mat12"]
+albedo_color = Color(0.55,0.60,0.59,1)
+
+[sub_resource type="CylinderMesh" id="mesh12"]
+material = SubResource("mat12")
+top_radius = 0.075
+bottom_radius = 0.075
+height = 0.02
+
+[sub_resource type="StandardMaterial3D" id="mat13"]
+albedo_color = Color(0.55,0.60,0.59,1)
+
+[sub_resource type="CylinderMesh" id="mesh13"]
+material = SubResource("mat13")
+top_radius = 0.075
+bottom_radius = 0.075
+height = 0.02
+
+[sub_resource type="StandardMaterial3D" id="mat14"]
+albedo_color = Color(0.55,0.60,0.59,1)
+
+[sub_resource type="BoxMesh" id="mesh14"]
+material = SubResource("mat14")
+size = Vector3(0.47, 0.025, 0.44)
+
+[sub_resource type="StandardMaterial3D" id="mat15"]
+albedo_color = Color(0.13,0.16,0.17,1)
+
+[sub_resource type="BoxMesh" id="mesh15"]
+material = SubResource("mat15")
+size = Vector3(0.35, 0.015, 0.33)
+
+[sub_resource type="StandardMaterial3D" id="mat16"]
+albedo_color = Color(0.55,0.60,0.59,1)
+
+[sub_resource type="BoxMesh" id="mesh16"]
+material = SubResource("mat16")
+size = Vector3(0.035, 0.25, 0.035)
+
+[sub_resource type="StandardMaterial3D" id="mat17"]
+albedo_color = Color(0.55,0.60,0.59,1)
+
+[sub_resource type="BoxMesh" id="mesh17"]
+material = SubResource("mat17")
+size = Vector3(0.18, 0.035, 0.035)
+
+[sub_resource type="StandardMaterial3D" id="mat18"]
+albedo_color = Color(0.92,0.91,0.85,1)
+
+[sub_resource type="BoxMesh" id="mesh18"]
+material = SubResource("mat18")
+size = Vector3(0.42, 1.64, 0.58)
+
+[sub_resource type="StandardMaterial3D" id="mat19"]
+albedo_color = Color(0.13,0.16,0.17,1)
+
+[sub_resource type="BoxMesh" id="mesh19"]
+material = SubResource("mat19")
+size = Vector3(0.045, 0.36, 0.045)
+
+[sub_resource type="StandardMaterial3D" id="mat20"]
+albedo_color = Color(0.22,0.45,0.52,1)
+
+[sub_resource type="BoxMesh" id="mesh20"]
+material = SubResource("mat20")
+size = Vector3(0.045, 2, 0.045)
+
+[sub_resource type="StandardMaterial3D" id="mat21"]
+albedo_color = Color(0.22,0.45,0.52,1)
+
+[sub_resource type="BoxMesh" id="mesh21"]
+material = SubResource("mat21")
+size = Vector3(0.045, 2, 0.045)
+
+[sub_resource type="StandardMaterial3D" id="mat22"]
+albedo_color = Color(0.22,0.45,0.52,1)
+
+[sub_resource type="BoxMesh" id="mesh22"]
+material = SubResource("mat22")
+size = Vector3(0.92, 0.05, 0.05)
+
+[sub_resource type="StandardMaterial3D" id="mat23"]
+albedo_color = Color(0.82,0.78,0.70,1)
+
+[sub_resource type="BoxMesh" id="mesh23"]
+material = SubResource("mat23")
+size = Vector3(0.045, 2.04, 0.68)
+
+[sub_resource type="StandardMaterial3D" id="mat24"]
+albedo_color = Color(0.82,0.78,0.70,1)
+
+[sub_resource type="BoxMesh" id="mesh24"]
+material = SubResource("mat24")
+size = Vector3(0.045, 2.04, 0.68)
+
+[sub_resource type="StandardMaterial3D" id="mat25"]
+albedo_color = Color(0.51,0.30,0.15,1)
+
+[sub_resource type="BoxMesh" id="mesh25"]
+material = SubResource("mat25")
+size = Vector3(0.855, 0.06, 0.68)
+
+[sub_resource type="StandardMaterial3D" id="mat26"]
+albedo_color = Color(0.65,0.77,0.75,1)
+
+[sub_resource type="BoxMesh" id="mesh26"]
+material = SubResource("mat26")
+size = Vector3(0.81, 0.02, 0.68)
+
+[node name="kitchen" type="Node3D"]
+script = ExtResource("room")
+room_id = &"kitchen"
+display_name = "kitchen"
+
+[node name="Spawn" type="Marker3D" parent="."]
+
+[node name="PieceSlot" type="Marker3D" parent="."]
+position = Vector3(-0.61, 1.13, -0.45)
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.035, 0)
+mesh = SubResource("mesh1")
+
+[node name="West" type="MeshInstance3D" parent="."]
+position = Vector3(-1.27, 1.15, 0)
+mesh = SubResource("mesh2")
+
+[node name="East" type="MeshInstance3D" parent="."]
+position = Vector3(1.27, 1.15, 0)
+mesh = SubResource("mesh3")
+
+[node name="North" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.15, -1.29)
+mesh = SubResource("mesh4")
+
+[node name="South" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.15, 1.28)
+mesh = SubResource("mesh5")
+
+[node name="BaseCabinets" type="MeshInstance3D" parent="."]
+position = Vector3(-0.93, 0.43, -0.25)
+mesh = SubResource("mesh6")
+
+[node name="Countertop" type="MeshInstance3D" parent="."]
+position = Vector3(-0.93, 0.885, -0.25)
+mesh = SubResource("mesh7")
+
+[node name="Pull0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.636, 0.72, -0.83)
+mesh = SubResource("mesh8")
+
+[node name="Pull1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.636, 0.72, -0.2699999999999999)
+mesh = SubResource("mesh9")
+
+[node name="Pull2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.636, 0.72, 0.29000000000000015)
+mesh = SubResource("mesh10")
+
+[node name="Hob" type="MeshInstance3D" parent="."]
+position = Vector3(-0.94, 0.92, -0.72)
+mesh = SubResource("mesh11")
+
+[node name="Burner1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.94, 0.95, -0.84)
+mesh = SubResource("mesh12")
+
+[node name="Burner2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.94, 0.95, -0.61)
+mesh = SubResource("mesh13")
+
+[node name="Sink" type="MeshInstance3D" parent="."]
+position = Vector3(-0.94, 0.92, 0.16)
+mesh = SubResource("mesh14")
+
+[node name="Basin" type="MeshInstance3D" parent="."]
+position = Vector3(-0.94, 0.939, 0.16)
+mesh = SubResource("mesh15")
+
+[node name="Tap" type="MeshInstance3D" parent="."]
+position = Vector3(-1.12, 1.05, 0.16)
+mesh = SubResource("mesh16")
+
+[node name="Spout" type="MeshInstance3D" parent="."]
+position = Vector3(-1.04, 1.16, 0.16)
+mesh = SubResource("mesh17")
+
+[node name="Fridge" type="MeshInstance3D" parent="."]
+position = Vector3(1.02, 0.82, -0.07)
+mesh = SubResource("mesh18")
+
+[node name="FridgeHandle" type="MeshInstance3D" parent="."]
+position = Vector3(0.79, 1.04, -0.23)
+mesh = SubResource("mesh19")
+
+[node name="ReturnPortal" type="Node3D" parent="."]
+position = Vector3(0,0,0.14)
+rotation = Vector3(0,3.141593,0)
+script = ExtResource("gate")
+from_room = &"kitchen"
+to_room = &"lobby"
+opening_size = Vector2(0.84,2.1)
+
+[node name="PortalLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-0.44, 1, 0.14)
+mesh = SubResource("mesh20")
+
+[node name="PortalRight" type="MeshInstance3D" parent="."]
+position = Vector3(0.44, 1, 0.14)
+mesh = SubResource("mesh21")
+
+[node name="PortalLintel" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2, 0.14)
+mesh = SubResource("mesh22")
+
+[node name="ReturnSign" type="Label3D" parent="."]
+position = Vector3(0, 1.94, 0.12)
+rotation = Vector3(0, 3.141593, 0)
+text = "Lobby"
+pixel_size = 0.002
