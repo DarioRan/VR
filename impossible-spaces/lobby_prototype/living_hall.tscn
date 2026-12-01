@@ -1,0 +1,27 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://rooms/room.gd" id="room"]
+[ext_resource type="Script" path="res://lobby_prototype/gate.gd" id="gate"]
+[ext_resource type="PackedScene" path="res://lobby_prototype/hall_shell.tscn" id="shell"]
+
+[node name="living_hall" type="Node3D"]
+script = ExtResource("room")
+room_id = &"living_hall"
+display_name = "Living Hall"
+[node name="Spawn" type="Marker3D" parent="."]
+[node name="HallGeometry" parent="." instance=ExtResource("shell")]
+
+[node name="BathroomDoor" type="Node3D" parent="."]
+position = Vector3(-0.11,0,0.89)
+rotation = Vector3(0,1.570796,0)
+script = ExtResource("gate")
+from_room = &"living_hall"
+to_room = &"bathroom"
+opening_size = Vector2(0.78,2.1)
+
+[node name="BackToRoom" type="Node3D" parent="."]
+position = Vector3(0.74,0,0.53)
+rotation = Vector3(0,0,0)
+script = ExtResource("gate")
+from_room = &"living_hall"
+to_room = &"living_room"
+opening_size = Vector2(0.78,2.1)

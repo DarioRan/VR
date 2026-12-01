@@ -1,0 +1,211 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://rooms/room.gd" id="room"]
+[ext_resource type="Script" path="res://lobby_prototype/gate.gd" id="gate"]
+
+[sub_resource type="StandardMaterial3D" id="mat1"]
+albedo_color = Color(0.65,0.77,0.75,1)
+
+[sub_resource type="BoxMesh" id="mesh1"]
+material = SubResource("mat1")
+size = Vector3(2.5, 0.07, 2.5)
+
+[sub_resource type="StandardMaterial3D" id="mat2"]
+albedo_color = Color(0.82,0.78,0.70,1)
+
+[sub_resource type="BoxMesh" id="mesh2"]
+material = SubResource("mat2")
+size = Vector3(0.05, 2.3, 2.5)
+
+[sub_resource type="StandardMaterial3D" id="mat3"]
+albedo_color = Color(0.82,0.78,0.70,1)
+
+[sub_resource type="BoxMesh" id="mesh3"]
+material = SubResource("mat3")
+size = Vector3(0.05, 2.3, 2.5)
+
+[sub_resource type="StandardMaterial3D" id="mat4"]
+albedo_color = Color(0.82,0.78,0.70,1)
+
+[sub_resource type="BoxMesh" id="mesh4"]
+material = SubResource("mat4")
+size = Vector3(2.58, 2.3, 0.05)
+
+[sub_resource type="StandardMaterial3D" id="mat5"]
+albedo_color = Color(0.82,0.78,0.70,1)
+
+[sub_resource type="BoxMesh" id="mesh5"]
+material = SubResource("mat5")
+size = Vector3(2.58, 2.3, 0.05)
+
+[sub_resource type="StandardMaterial3D" id="mat6"]
+albedo_color = Color(0.92,0.91,0.85,1)
+
+[sub_resource type="BoxMesh" id="mesh6"]
+material = SubResource("mat6")
+size = Vector3(0.4, 0.48, 0.2)
+
+[sub_resource type="StandardMaterial3D" id="mat7"]
+albedo_color = Color(0.92,0.91,0.85,1)
+
+[sub_resource type="CylinderMesh" id="mesh7"]
+material = SubResource("mat7")
+top_radius = 0.15
+bottom_radius = 0.15
+height = 0.42
+
+[sub_resource type="StandardMaterial3D" id="mat8"]
+albedo_color = Color(0.92,0.91,0.85,1)
+
+[sub_resource type="CylinderMesh" id="mesh8"]
+material = SubResource("mat8")
+top_radius = 0.205
+bottom_radius = 0.205
+height = 0.13
+
+[sub_resource type="StandardMaterial3D" id="mat9"]
+albedo_color = Color(0.13,0.16,0.17,1)
+
+[sub_resource type="CylinderMesh" id="mesh9"]
+material = SubResource("mat9")
+top_radius = 0.1275
+bottom_radius = 0.1275
+height = 0.014
+
+[sub_resource type="StandardMaterial3D" id="mat10"]
+albedo_color = Color(0.92,0.91,0.85,1)
+
+[sub_resource type="BoxMesh" id="mesh10"]
+material = SubResource("mat10")
+size = Vector3(0.22, 0.78, 0.2)
+
+[sub_resource type="StandardMaterial3D" id="mat11"]
+albedo_color = Color(0.92,0.91,0.85,1)
+
+[sub_resource type="BoxMesh" id="mesh11"]
+material = SubResource("mat11")
+size = Vector3(0.52, 0.12, 0.43)
+
+[sub_resource type="StandardMaterial3D" id="mat12"]
+albedo_color = Color(0.65,0.77,0.75,1)
+
+[sub_resource type="BoxMesh" id="mesh12"]
+material = SubResource("mat12")
+size = Vector3(0.36, 0.02, 0.28)
+
+[sub_resource type="StandardMaterial3D" id="mat13"]
+albedo_color = Color(0.55,0.60,0.59,1)
+
+[sub_resource type="BoxMesh" id="mesh13"]
+material = SubResource("mat13")
+size = Vector3(0.045, 0.15, 0.045)
+
+[sub_resource type="StandardMaterial3D" id="mat14"]
+albedo_color = Color(0.22,0.45,0.52,1)
+
+[sub_resource type="BoxMesh" id="mesh14"]
+material = SubResource("mat14")
+size = Vector3(0.045, 2, 0.045)
+
+[sub_resource type="StandardMaterial3D" id="mat15"]
+albedo_color = Color(0.22,0.45,0.52,1)
+
+[sub_resource type="BoxMesh" id="mesh15"]
+material = SubResource("mat15")
+size = Vector3(0.045, 2, 0.045)
+
+[sub_resource type="StandardMaterial3D" id="mat16"]
+albedo_color = Color(0.22,0.45,0.52,1)
+
+[sub_resource type="BoxMesh" id="mesh16"]
+material = SubResource("mat16")
+size = Vector3(0.92, 0.05, 0.05)
+
+[node name="bathroom" type="Node3D"]
+script = ExtResource("room")
+room_id = &"bathroom"
+display_name = "bathroom"
+
+[node name="Spawn" type="Marker3D" parent="."]
+
+[node name="PieceSlot" type="Marker3D" parent="."]
+position = Vector3(0.7, 1.1, -0.38)
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.035, 0)
+mesh = SubResource("mesh1")
+
+[node name="West" type="MeshInstance3D" parent="."]
+position = Vector3(-1.27, 1.15, 0)
+mesh = SubResource("mesh2")
+
+[node name="East" type="MeshInstance3D" parent="."]
+position = Vector3(1.27, 1.15, 0)
+mesh = SubResource("mesh3")
+
+[node name="North" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.15, -1.29)
+mesh = SubResource("mesh4")
+
+[node name="South" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.15, 1.28)
+mesh = SubResource("mesh5")
+
+[node name="Cistern" type="MeshInstance3D" parent="."]
+position = Vector3(-0.98, 0.68, -0.7)
+mesh = SubResource("mesh6")
+
+[node name="ToiletBase" type="MeshInstance3D" parent="."]
+position = Vector3(-0.98, 0.21, -0.43)
+mesh = SubResource("mesh7")
+
+[node name="ToiletBowl" type="MeshInstance3D" parent="."]
+position = Vector3(-0.98, 0.42, -0.43)
+mesh = SubResource("mesh8")
+
+[node name="SeatOpening" type="MeshInstance3D" parent="."]
+position = Vector3(-0.98, 0.493, -0.43)
+mesh = SubResource("mesh9")
+
+[node name="SinkPedestal" type="MeshInstance3D" parent="."]
+position = Vector3(0.94, 0.39, -0.42)
+mesh = SubResource("mesh10")
+
+[node name="Sink" type="MeshInstance3D" parent="."]
+position = Vector3(0.94, 0.82, -0.42)
+mesh = SubResource("mesh11")
+
+[node name="BasinInset" type="MeshInstance3D" parent="."]
+position = Vector3(0.94, 0.885, -0.42)
+mesh = SubResource("mesh12")
+
+[node name="Faucet" type="MeshInstance3D" parent="."]
+position = Vector3(1.12, 0.96, -0.42)
+mesh = SubResource("mesh13")
+
+[node name="ReturnPortal" type="Node3D" parent="."]
+position = Vector3(0,0,0.14)
+rotation = Vector3(0,3.141593,0)
+script = ExtResource("gate")
+from_room = &"bathroom"
+to_room = &"lobby"
+opening_size = Vector2(0.84,2.1)
+
+[node name="PortalLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-0.44, 1, 0.14)
+mesh = SubResource("mesh14")
+
+[node name="PortalRight" type="MeshInstance3D" parent="."]
+position = Vector3(0.44, 1, 0.14)
+mesh = SubResource("mesh15")
+
+[node name="PortalLintel" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2, 0.14)
+mesh = SubResource("mesh16")
+
+
+[node name="ReturnSign" type="Label3D" parent="."]
+position = Vector3(0, 1.94, 0.12)
+rotation = Vector3(0, 3.141593, 0)
+text = "Lobby"
+pixel_size = 0.002

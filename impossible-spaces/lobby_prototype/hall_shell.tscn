@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="m0"]
+albedo_color = Color(0.58,0.47,0.33,1)
+[sub_resource type="BoxMesh" id="b0"]
+material = SubResource("m0")
+size = Vector3(1.32,0.018,0.76)
+
+[sub_resource type="StandardMaterial3D" id="m1"]
+albedo_color = Color(0.88,0.84,0.74,1)
+[sub_resource type="BoxMesh" id="b1"]
+material = SubResource("m1")
+size = Vector3(1.32,0.06,0.76)
+
+[sub_resource type="StandardMaterial3D" id="m2"]
+albedo_color = Color(0.53,0.64,0.61,1)
+[sub_resource type="BoxMesh" id="b2"]
+material = SubResource("m2")
+size = Vector3(1.32,2.16,0.04)
+
+[sub_resource type="StandardMaterial3D" id="m3"]
+albedo_color = Color(0.74,0.79,0.71,1)
+[sub_resource type="BoxMesh" id="b3"]
+material = SubResource("m3")
+size = Vector3(0.04,2.16,0.76)
+
+[sub_resource type="StandardMaterial3D" id="m4"]
+albedo_color = Color(0.74,0.79,0.71,1)
+[sub_resource type="BoxMesh" id="b4"]
+material = SubResource("m4")
+size = Vector3(0.46,2.16,0.04)
+
+[node name="Geometry" type="Node3D"]
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+position = Vector3(0.53,0.008,0.89)
+mesh = SubResource("b0")
+
+[node name="Ceiling" type="MeshInstance3D" parent="."]
+position = Vector3(0.53,2.15,0.89)
+mesh = SubResource("b1")
+
+[node name="EndWall" type="MeshInstance3D" parent="."]
+position = Vector3(0.53,1.08,1.27)
+mesh = SubResource("b2")
+
+[node name="EastWall" type="MeshInstance3D" parent="."]
+position = Vector3(1.19,1.08,0.89)
+mesh = SubResource("b3")
+
+[node name="InnerCorner" type="MeshInstance3D" parent="."]
+position = Vector3(0.10,1.08,0.51)
+mesh = SubResource("b4")
