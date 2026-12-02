@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://main.tscn" id="1_main"]
+[ext_resource type="PackedScene" path="res://connectors/portal.tscn" id="2_portal"]
+
+[node name="Main" instance=ExtResource("1_main")]
+
+[node name="Portal" parent="." instance=ExtResource("2_portal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.6)
+from_room = &"room_01"
+to_room = &"room_02"
+opening_size = Vector2(1.3, 2.1)

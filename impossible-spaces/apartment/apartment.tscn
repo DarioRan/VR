@@ -1,0 +1,56 @@
+[gd_scene format=3 uid="uid://bh1hy5kf81yqq"]
+
+[ext_resource type="Script" uid="uid://dxycbun6js1u2" path="res://apartment/apartment.gd" id="1_apt"]
+[ext_resource type="PackedScene" uid="uid://cs84qhhybe7i2" path="res://core/xr_rig/xr_origin_3D.tscn" id="2_rig"]
+[ext_resource type="Script" uid="uid://ci67lpxdyv45l" path="res://connectors/warp/warp_stride_scaler.gd" id="3_warp"]
+[ext_resource type="Script" uid="uid://b6walp3g57cjp" path="res://connectors/warp/sim_walker.gd" id="4_walk"]
+[ext_resource type="Script" path="res://apartment/wall_fade.gd" id="5_fade"]
+[ext_resource type="PackedScene" path="res://apartment/rooms/bathroom.tscn" id="r_bath"]
+[ext_resource type="PackedScene" path="res://apartment/rooms/bedroom.tscn" id="r_bedroom"]
+[ext_resource type="PackedScene" path="res://apartment/rooms/kitchen.tscn" id="r_kitchen"]
+[ext_resource type="PackedScene" path="res://apartment/rooms/living_room.tscn" id="r_living"]
+[ext_resource type="PackedScene" path="res://apartment/rooms/lobby.tscn" id="r_lobby"]
+[ext_resource type="PackedScene" path="res://apartment/rooms/main_bathroom.tscn" id="r_mainbath"]
+
+[sub_resource type="Environment" id="Environment_apt"]
+background_mode = 1
+background_color = Color(0.16, 0.18, 0.22, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.8, 0.8, 0.85, 1)
+ambient_light_energy = 0.6
+
+[node name="Apartment" type="Node3D" unique_id=1900540979]
+script = ExtResource("1_apt")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=923706874]
+environment = SubResource("Environment_apt")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1828429253]
+transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 4, 0)
+
+[node name="XROrigin3D" parent="." unique_id=502896982 instance=ExtResource("2_rig")]
+
+[node name="StrideScaler" parent="XROrigin3D" index="4"]
+script = ExtResource("3_warp")
+
+[node name="SimWalker" type="Node" parent="." unique_id=186836155]
+script = ExtResource("4_walk")
+
+[node name="WallFade" type="Node" parent="."]
+script = ExtResource("5_fade")
+
+[node name="Rooms" type="Node3D" parent="." unique_id=117974084]
+
+[node name="Lobby" parent="Rooms" unique_id=1905122833 instance=ExtResource("r_lobby")]
+
+[node name="Bedroom" parent="Rooms" unique_id=914991739 instance=ExtResource("r_bedroom")]
+
+[node name="Kitchen" parent="Rooms" unique_id=136578122 instance=ExtResource("r_kitchen")]
+
+[node name="LivingRoom" parent="Rooms" unique_id=1628702743 instance=ExtResource("r_living")]
+
+[node name="MainBathroom" parent="Rooms" unique_id=430403888 instance=ExtResource("r_mainbath")]
+
+[node name="Bathroom" parent="Rooms" unique_id=538776499 instance=ExtResource("r_bath")]
+
+[editable path="XROrigin3D"]

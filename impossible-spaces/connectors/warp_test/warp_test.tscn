@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://connectors/warp_test/warp_test.gd" id="1_test"]
+[ext_resource type="PackedScene" path="res://core/xr_rig/xr_origin_3D.tscn" id="2_rig"]
+[ext_resource type="Script" path="res://connectors/warp/warp_stride_scaler.gd" id="3_warp"]
+[ext_resource type="Script" path="res://connectors/warp/sim_walker.gd" id="4_walk"]
+
+[sub_resource type="Environment" id="Environment_test"]
+background_mode = 1
+background_color = Color(0.16, 0.18, 0.22, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.8, 0.8, 0.85, 1)
+ambient_light_energy = 0.6
+
+[node name="WarpTest" type="Node3D"]
+script = ExtResource("1_test")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_test")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 4, 0)
+
+[node name="XROrigin3D" parent="." instance=ExtResource("2_rig")]
+
+[node name="StrideScaler" parent="XROrigin3D"]
+script = ExtResource("3_warp")
+
+[node name="SimWalker" type="Node" parent="."]
+script = ExtResource("4_walk")
+
+[editable path="XROrigin3D"]
