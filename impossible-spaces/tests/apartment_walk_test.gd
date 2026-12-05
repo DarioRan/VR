@@ -108,7 +108,7 @@ func _previews() -> int:
 
 func _initialize() -> void:
 	root.size = Vector2i(1152, 648)
-	var main: Node3D = load("res://apartment/apartment.tscn").instantiate()
+	var main: Node3D = load("res://main.tscn").instantiate()
 	app = main
 	root.add_child(main)
 	for i in 10:
@@ -168,6 +168,27 @@ func _initialize() -> void:
 	_check(rm.current_room.room_id == &"lobby", "living room -> lobby with the living room piece")
 	_place(p)
 	_check(frame.attached.size() == 5, "portrait complete (5 pieces)")
+
+	# Standing in a doorway: the head wobbles across the door plane (seen on the
+	# Quest). That must not swap rooms back and forth.
+	var swaps := [0]
+	rm.room_entered.connect(func(_id, _t): swaps[0] += 1)
+	await _walk(Vector2(0.0, 0.3))
+	await _walk(Vector2(0.0, 0.0), 20)
+	swaps[0] = 0
+	for i in 120:
+		cam.position.z = 0.015 * sin(i * 0.7)
+		cam.position.x = 0.01 * cos(i * 0.5)
+		await physics_frame
+	_check(swaps[0] == 0, "standing in the kitchen doorway, wobbling 1.5 cm: no room swaps (%d)" % swaps[0])
+	# One small step through and straight back out.
+	await _walk(Vector2(0.0, 0.3), 20)
+	var before: StringName = rm.current_room.room_id
+	await _walk(Vector2(0.0, -0.06), 15)
+	var mid: StringName = rm.current_room.room_id
+	await _walk(Vector2(0.0, 0.3), 15)
+	_check(before == &"lobby" and mid == &"kitchen" and rm.current_room.room_id == &"lobby",
+			"one step into the kitchen and straight back: lobby -> %s -> %s" % [mid, rm.current_room.room_id])
 
 	# Wall fade: walk into the lobby's door wall between two doors, then back out.
 	await _walk(Vector2(-0.42, 0.35))

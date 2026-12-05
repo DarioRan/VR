@@ -89,11 +89,11 @@ func depth_at(p: Vector3) -> float:
 	var floor_rect: Rect2 = info.floor
 	if floor_rect.has_area() and not floor_rect.has_point(q):
 		# Out of the room (through a wall): darker the further out. The first
-		# 5 cm are free: at a door you are briefly past the old room's edge
-		# for a frame before the next room takes over.
+		# 12 cm are free: a door only counts once you are 6 cm through it, so
+		# you are briefly past the old room's edge before the next takes over.
 		var out := Vector2(maxf(floor_rect.position.x - q.x, q.x - floor_rect.end.x),
 				maxf(floor_rect.position.y - q.y, q.y - floor_rect.end.y)).max(Vector2.ZERO).length()
-		deepest = maxf(deepest, out - 0.05)
+		deepest = maxf(deepest, out - 0.12)
 	for r: Rect2 in info.solids:
 		var grown := r.grow(body_radius)
 		if grown.has_point(q):

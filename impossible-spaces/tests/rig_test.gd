@@ -1,5 +1,6 @@
 extends Node3D
-## Main scene: the XR rig plus every room, all on the same physical floor. Owner: A.
+## Rig test scene (was main.tscn until 5 Dec): the XR rig plus the two test rooms on the same
+## physical floor. Owner: A. Used by tests/smoke_test.gd and connectors/portal_test.tscn.
 
 @export var start_room: StringName = &"room_01"
 

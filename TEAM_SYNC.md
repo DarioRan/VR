@@ -160,6 +160,12 @@ Weekends are buffer only.
 
 Newest first. Format: `YYYY-MM-DD, name: what changed (files)`. Mention ticket IDs.
 
+- 2026-12-05, Narmeen: `main.tscn` is now the apartment (was `apartment/apartment.tscn`), so F5
+  and every Quest build start in the house; `run/main_scene` is unchanged. Ahmed's old main
+  scene (rig + room_01/room_02, Tab switches rooms) moved to `tests/rig_test.tscn` with its
+  script; `tests/smoke_test.gd` and `connectors/portal_test.tscn` use it (smoke test 48/48).
+  Also: a door now only counts once you are 6 cm through it, so standing in a doorway no
+  longer flips rooms back and forth (seen on the Quest: 8 swaps in 1 s). Walk test 50/50.
 - 2026-12-02, Narmeen: Dario's safe (`extension/puzzles/office_safe/`, unchanged) in all 5 apartment
   rooms, each with its own code (bedroom 2718, kitchen 4719, living room 3141, main bathroom
   1618, bathroom 5772) and the room's portrait piece locked inside (hidden until it opens).
@@ -255,6 +261,9 @@ Newest first. Format: `YYYY-MM-DD, name: what changed (files)`. Mention ticket I
 
 Any change to a shared API, signal, scene structure or project setting. Say who is affected.
 
+- 2026-12-05, Narmeen: `res://main.tscn` is the apartment; the old rig + test rooms scene is
+  `res://tests/rig_test.tscn` (same uid, so editor links follow). Load that one for rig tests.
+  Affects: A (your test scene moved), everyone (F5 / Quest builds now start in the apartment).
 - 2026-12-02, Narmeen: proposed apartment layout (`apartment/`): one door line on the real centre,
   rooms alternate between the real north and south halves, stride gain depends on where you
   stand (`WarpRoom.z_gains`). Replaces lobby_prototype's free-standing return portals (kept for
@@ -326,7 +335,8 @@ One owner per `.tscn`. Ask the owner before editing; or work in your own child s
 
 | Scene | Owner |
 |---|---|
-| `main.tscn`, `core/xr_rig/xr_origin_3D.tscn` | A |
+| `tests/rig_test.tscn` (old main), `core/xr_rig/xr_origin_3D.tscn` | A |
+| `main.tscn` (the apartment), `apartment/` | B |
 | `connectors/portal*.tscn` | B |
 | `rooms/*.tscn`, `connectors/corridor*.tscn`, hub | C |
 | `extension/**` | D (puzzle scenes: whoever builds that puzzle) |
