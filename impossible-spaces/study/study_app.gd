@@ -6,7 +6,7 @@ extends Node3D
 ##   2. CHOOSE    pick a technique: Portals, Corridors or Central hub. The panel
 ##                suggests a counterbalanced order (study_data.gd ORDERS).
 ##   3. READY     walk to the green circle (the lobby's start spot, in front of
-##                the portrait) and face the sign, then Start. (desktop: Enter)
+##                the portrait), then Start. (desktop: Enter)
 ##   4. TRIAL     the apartment in that technique: open the 5 safes, bring the 5
 ##                pieces to the portrait. Ends when the portrait is complete.
 ##                Abort: hold the right B button 2 s (desktop: End).
@@ -25,6 +25,9 @@ const LAYOUTS := ["res://apartment/layouts/portal.tscn",
 ## facing the doors (north).
 const START := Vector2(0.0, 0.77)
 const START_RADIUS := 0.3
+## How far from the circle's centre Start still works (metres): generous, the
+## circle is a target, not a test.
+const START_TOLERANCE := 0.6
 const QUESTIONS := [
 	["q_presence", "I felt like I was really inside the apartment."],
 	["q_natural", "Going from one room to the next felt natural."],
@@ -149,13 +152,11 @@ func _show_ready() -> void:
 	var body := ("Task: find the 5 portrait pieces, one in each room's safe.\n" +
 			"Press the red button to see the safe's code, type it on the safe,\n" +
 			"take the piece and put it in the lobby portrait.\n\n" +
-			"Walk to the green circle, face this sign, then press Start.")
+			"Walk to the green circle, then press Start.")
 	_panel.show_page(StudyData.TECHNIQUE_NAMES[technique], body,
 			[{"id": "start", "text": "Start", "pos": Vector2(0.0, -0.25), "size": Vector2(0.3, 0.1)},
 			{"id": "cancel", "text": "Back", "pos": Vector2(-0.38, -0.25), "size": Vector2(0.2, 0.1)}])
-	# Fixed spot: north of the circle, so standing in it you face the doors.
-	_panel.global_position = Vector3(START.x, 1.45, START.y - 0.85)
-	_panel.global_rotation = Vector3.ZERO
+	_panel.place_in_front(_camera)
 
 
 func _show_question(i: int) -> void:
@@ -196,7 +197,7 @@ func _on_pressed(id: String) -> void:
 				if _in_start_circle() or not _headset_running():
 					begin_trial()
 				else:
-					_panel.set_body("Please stand in the green circle first,\nfacing this sign, then press Start.")
+					_panel.set_body("Please stand in the green circle first,\nthen press Start.")
 			elif id == "cancel":
 				_show_choose()
 		State.QUESTIONS:
@@ -230,6 +231,11 @@ func begin_trial() -> Node:
 		participant = {"id": "P00", "name": "test", "order": [0, 1, 2]}
 		EventLogger.set_participant(participant.id)
 	state = State.TRIAL
+	# The apartment's doors follow your real floor position: undo any debug
+	# joystick move so what you see lines up with where you really stand.
+	var stride := _origin.get_node_or_null(^"StrideScaler")
+	if stride != null and stride.has_method(&"reset_base"):
+		stride.call(&"reset_base")
 	_menu.visible = false
 	_panel.visible = false
 	_abort_hold = 0.0
@@ -322,6 +328,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	if state != State.TRIAL:
+		_keep_panel_comfortable()
 		return
 	# Headset abort: hold the right B button for 2 s.
 	var right := _origin.get_node_or_null(^"RightHand") as XRController3D
@@ -335,9 +342,28 @@ func _process(delta: float) -> void:
 
 # ------------------------------------------------------------------ helpers
 
+## Menu pages: if you walked up to the panel (closer than 0.5 m), away from it
+## (over 1.6 m) or turned away (over 75 degrees), it moves back in front of you.
+func _keep_panel_comfortable() -> void:
+	if not _panel.visible:
+		return
+	var to_panel := _panel.global_position - _camera.global_position
+	to_panel.y = 0.0
+	var look := -_camera.global_basis.z
+	look.y = 0.0
+	var d := to_panel.length()
+	var off := 0.0
+	if d > 0.01 and look.length() > 0.01:
+		off = rad_to_deg(look.angle_to(to_panel))
+	if d < 0.5 or d > 1.6 or off > 75.0:
+		_panel.place_in_front(_camera)
+
+
+## Where you appear to stand (global), so the debug joystick counts too: it
+## slides the play area instead of moving your real position.
 func _in_start_circle() -> bool:
-	var p := _camera.position
-	return Vector2(p.x - START.x, p.z - START.y).length() < START_RADIUS
+	var p := _camera.global_position
+	return Vector2(p.x - START.x, p.z - START.y).length() < START_TOLERANCE
 
 
 func _headset_running() -> bool:

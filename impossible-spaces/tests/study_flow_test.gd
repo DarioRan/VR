@@ -57,6 +57,16 @@ func _initialize() -> void:
 	# 2. Corridors, aborted after stepping out of the boundary twice
 	await _press("tech_1")
 	_check(main.state == main.State.READY, "Corridors -> the start page")
+	var panel: Node3D = main.get_node("Panel")
+	var gap := func() -> float:
+		var v: Vector3 = panel.global_position - cam.global_position
+		return Vector2(v.x, v.z).length()
+	_check(gap.call() > 0.6, "the start page is in front of you, not in your face (%.2f m)" % gap.call())
+	cam.position = Vector3(panel.global_position.x, 1.65, panel.global_position.z + 0.2)  # walk up to it
+	await _frames(3)
+	_check(gap.call() > 0.6, "walk up to the panel: it moves back to a comfortable distance (%.2f m)" % gap.call())
+	cam.position = Vector3(0.0, 1.65, 0.77)
+	await _frames(3)
 	await _press("start")
 	_check(main.state == main.State.TRIAL and main.layout != null and main.layout.name == "CorridorApartment",
 			"Start -> the corridor apartment")
