@@ -10,14 +10,21 @@ extends Node3D
 ## Safes (Dario's, one per room): the piece is locked inside; the code is on a
 ## note on the wall behind you as you come in. Headset: touch the keys. Desktop:
 ## numpad (Dario's keys) or 0-9, Enter = OK, Backspace = clear, near the safe.
+## Red button (one per room): reveals the code note. Headset: touch it. Desktop: B.
+## V: blur of the rooms seen through the doors on/off (connectors/portal.gd).
 ## Headset: walk; grip picks up a portrait piece.
 
 const Piece = preload("res://lobby_prototype/piece.gd")
 const Frame = preload("res://lobby_prototype/portrait_frame.gd")
 
 @export var start_room: StringName = &"lobby"
-## Real position where the visitor starts (south part of the lobby).
-@export var start_position: Vector2 = Vector2(0.0, 1.0)
+## Real position where the visitor starts: just in front of the portrait on
+## the lobby's south wall (virtual z 1.3, the frame is at 1.79), facing the
+## three doors (north).
+@export var start_position: Vector2 = Vector2(0.0, 0.77)
+## Desktop eye height: a 152 cm (5 ft) person's eyes are at about 1.43 m.
+## On the headset you see from your own real eye height.
+@export var desktop_eye_height: float = 1.43
 
 @onready var _origin: XROrigin3D = $XROrigin3D
 
@@ -52,7 +59,8 @@ func _ready() -> void:
 	RoomManager.activate(start_room)
 	if not _headset_running():
 		var cam := _origin.get_node(^"XRCamera3D") as XRCamera3D
-		cam.position = Vector3(start_position.x, maxf(cam.position.y, 1.65), start_position.y)
+		cam.position = Vector3(start_position.x, desktop_eye_height, start_position.y)
+		cam.rotation = Vector3.ZERO  # facing north: the doors
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -70,6 +78,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			_desktop_safe_key("OK")
 		elif k == KEY_BACKSPACE:
 			_desktop_safe_key("C")
+		elif k == KEY_V:
+			Portal.blur_enabled = not Portal.blur_enabled
+		elif k == KEY_B:
+			_desktop_press_button()
 
 
 ## The piece waits, hidden and frozen, until its safe opens.
@@ -82,6 +94,17 @@ func _lock_in_safe(piece: Node3D, slot: Node, safe: Node) -> void:
 	safe.connect(&"solved", func() -> void:
 		piece.visible = true
 		piece.process_mode = Node.PROCESS_MODE_INHERIT)
+
+
+## Desktop: B presses the red button in the current room, if you stand near it.
+func _desktop_press_button() -> void:
+	var room := RoomManager.current_room
+	if room == null:
+		return
+	var button := room.find_child("RevealButton", false, false) as Node3D
+	var cam := _origin.get_node(^"XRCamera3D") as Node3D
+	if button != null and _flat_distance(button, cam) < REACH:
+		button.call(&"press")
 
 
 ## Desktop: type on the safe in the current room, if you stand near it.
