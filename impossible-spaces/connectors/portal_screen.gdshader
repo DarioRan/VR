@@ -18,6 +18,10 @@ uniform float ring_width = 0.2;
 uniform vec4 ring_color : source_color = vec4(1.0, 0.45, 0.05, 1.0);
 // 0 = closed, 1 = fully open (animated when the portal appears).
 uniform float open_amount = 1.0;
+// Blur of the other room, as a fraction of the screen width (0 = sharp).
+// portal.gd sets it from your distance to the door: blurry from afar, sharp
+// as you reach it. Only the other room is blurred, never the one you are in.
+uniform float blur = 0.0;
 
 float hash(float n) {
 	return fract(sin(n) * 43758.5453);
@@ -31,8 +35,25 @@ float ring_noise(float x, float period) {
 	return mix(hash(mod(i, period)), hash(mod(i + 1.0, period)), u);
 }
 
+// Centre plus two rings of 8 taps (17 samples): a cheap soft blur.
+vec3 blurred(vec2 uv, vec2 r) {
+	vec3 sum = texture(portal_tex, uv).rgb;
+	for (int i = 0; i < 8; i++) {
+		float a = float(i) * TAU / 8.0;
+		sum += texture(portal_tex, uv + vec2(cos(a), sin(a)) * r).rgb;
+		float b = a + TAU / 16.0;
+		sum += texture(portal_tex, uv + vec2(cos(b), sin(b)) * r * 0.5).rgb;
+	}
+	return sum / 17.0;
+}
+
 void fragment() {
-	vec3 view = texture(portal_tex, SCREEN_UV).rgb;
+	vec3 view;
+	if (blur > 0.0005) {
+		view = blurred(SCREEN_UV, vec2(blur, blur * VIEWPORT_SIZE.x / VIEWPORT_SIZE.y));
+	} else {
+		view = texture(portal_tex, SCREEN_UV).rgb;
+	}
 
 	if (style == 0) {
 		if (show_view < 0.5) {

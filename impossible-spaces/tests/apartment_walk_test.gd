@@ -79,6 +79,13 @@ func _take_piece(try_wrong_code := false) -> Node3D:
 	var room = rm.current_room
 	var safe: Node3D = room.find_child("Safe", false, false)
 	var note: Label3D = room.find_child("CodeNote", false, false)
+	# The code note is hidden until the red button on the table is pressed.
+	var button: Node3D = room.find_child("RevealButton", false, false)
+	_check(not note.visible, "%s: the code is hidden before the red button" % room.room_id)
+	var bz: float = button.position.z + (0.5 if safe.position.z > 0.0 else -0.5)
+	await _walk(Vector2(button.position.x / room.gain_x, _real_z(bz)), 50)
+	app._desktop_press_button()
+	_check(note.visible and button.is_pressed, "%s: the red button reveals the code" % room.room_id)
 	var code: String = note.text.replace("SAFE", "").replace(" ", "").strip_edges()
 	_check(code == safe.code, "%s: the note shows the safe code (%s)" % [room.room_id, code])
 	var back := -0.6 if safe.position.z > 0.0 else 0.6  # stand in front of the safe
@@ -120,6 +127,24 @@ func _initialize() -> void:
 	fade = main.get_node("WallFade")
 	cam.rotation = Vector3.ZERO
 	_check(rm.current_room.room_id == &"lobby", "starts in the lobby, previews on: %d" % _previews())
+	var start := cam.global_position
+	_check(absf(start.z - 1.3) < 0.05 and absf(start.y - 1.43) < 0.01 and absf(cam.rotation.y) < 0.01,
+			"starts in front of the portrait, eyes at 1.43 m, facing the doors (%s)" % start.snapped(Vector3.ONE * 0.01))
+
+	# Distance blur: only the room behind a door, sharper as you get close.
+	_check(cam.attributes == null, "the room you are in is never blurred (no camera depth of field)")
+	var door: Node3D = null
+	for p in get_nodes_in_group(&"portals"):
+		if rm.current_room.is_ancestor_of(p) and absf(p.global_position.x) < 0.1:
+			door = p
+	var far_blur: float = door._material.get_shader_parameter(&"blur")
+	await _walk(Vector2(0.0, 0.3))
+	var mid_blur: float = door._material.get_shader_parameter(&"blur")
+	await _walk(Vector2(0.0, 0.12))
+	var near_blur: float = door._material.get_shader_parameter(&"blur")
+	_check(far_blur > 0.006 and mid_blur < far_blur and near_blur < mid_blur * 0.5,
+			"kitchen seen through its door: blurry from the portrait (%.4f), clearer halfway (%.4f), sharp at the door (%.4f)" % [far_blur, mid_blur, near_blur])
+	await _walk(Vector2(0.0, 0.77))
 
 	# Kitchen
 	await _go("C", false)

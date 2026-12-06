@@ -56,6 +56,17 @@ const _SCREEN_SHADER := preload("res://connectors/portal_screen.gdshader")
 ## Preview resolution relative to the screen (B-04: try 0.5 on the Quest).
 @export_range(0.25, 1.0, 0.05) var preview_scale: float = 1.0
 
+@export_group("Distance blur")
+## Blur of the other room seen through the opening, as a fraction of the
+## screen width, when you are far away. The room you are in stays sharp.
+@export_range(0.0, 0.05, 0.001) var blur_max: float = 0.012
+## Closer than this (metres from the opening) the other room is fully sharp.
+@export var blur_clear_distance: float = 0.3
+## How quickly the blur builds up with distance (1/m): blur = blur_max *
+## (1 - e^(-k * (d - clear))). Non-linear: it sharpens fast only in the last
+## steps before the door, like the room coming into focus as you arrive.
+@export var blur_falloff: float = 1.4
+
 @export_group("Frame style")
 @export var frame_color: Color = Color(0.18, 0.18, 0.22)
 
@@ -74,6 +85,9 @@ const MAX_STEP := 0.75
 ## doorway, the head wobbles across the plane; without this band every wobble
 ## would swap rooms back and forth.
 const SIDE_BAND := 0.06
+
+## Turns the distance blur of all previews on/off (desktop: V in the apartment).
+static var blur_enabled: bool = true
 
 var _last_side: float = 0.0
 var _last_local: Vector3 = Vector3.ZERO
@@ -165,8 +179,20 @@ func _process(_delta: float) -> void:
 	_camera.global_transform = _head_in_room(head, _live_room(other_room(current.room_id)))
 
 	# The other room shows only from the front; from behind you see through the ring.
-	var in_front := to_local(head.global_position).z >= 0.0
+	var local := to_local(head.global_position)
+	var in_front := local.z >= 0.0
 	_material.set_shader_parameter(&"show_view", 1.0 if in_front else 0.0)
+	_material.set_shader_parameter(&"blur", blur_amount(local) if blur_enabled else 0.0)
+
+
+## Blur for a head at `local` (portal space): 0 at the opening, rising
+## non-linearly to blur_max with the distance to the opening.
+func blur_amount(local: Vector3) -> float:
+	var side := maxf(absf(local.x) - opening_size.x * 0.5, 0.0)
+	var d := Vector2(side, local.z).length() - blur_clear_distance
+	if d <= 0.0:
+		return 0.0
+	return blur_max * (1.0 - exp(-blur_falloff * d))
 
 
 ## Where the head will be once `room` is active. Rooms overlap, so this is the

@@ -34,13 +34,14 @@ var LINES_SCRIPT: Script
 var FRAME_SCRIPT: Script
 var SAFE_SCENE: PackedScene
 var CLUE_SCRIPT: Script
+var BUTTON_SCRIPT: Script
 
 const GAIN_X := 1.44
 const NORTH_Z := [Vector2(0.0, 2.0), Vector2(0.2, 0.5)]
 const SOUTH_Z := [Vector2(0.0, 2.0), Vector2(1.25, 1.0)]
 const SLOT_X := {&"L": -1.2, &"C": 0.0, &"R": 1.2}
 const HALF_W := 1.8      # 1.44 * 1.25
-const WALL_H := 2.4
+const WALL_H := 2.7      # a bit taller: rooms feel less boxed in
 const WALL_T := 0.06
 const DOOR := Vector2(0.8, 2.1)
 
@@ -60,6 +61,7 @@ func _initialize() -> void:
 	FRAME_SCRIPT = load("res://lobby_prototype/portrait_frame.gd")
 	SAFE_SCENE = load("res://extension/puzzles/office_safe/office_safe.tscn")
 	CLUE_SCRIPT = load("res://extension/puzzles/office_safe/code_clue.gd")
+	BUTTON_SCRIPT = load("res://apartment/reveal_button.gd")
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
 	for spec in _rooms():
 		var room := _build(spec)
@@ -90,7 +92,7 @@ func _rooms() -> Array:
 				["Canvas", Vector3(1.02, 0.42, 0.02), Vector3(0, 1.35, 1.805), Color(0.9, 0.88, 0.82)],
 			],
 			labels = [
-				["Bring one portrait piece from each room\nand put it in the frame.", Vector3(0, 1.85, 1.81), 180.0, 0.0022],
+				["Bring one portrait piece from each room\nand put it in the frame.", Vector3(0, 1.85, 1.81), 180.0, 0.0016],
 			],
 			frame = Vector3(0, 1.35, 1.79),
 		},
@@ -98,27 +100,24 @@ func _rooms() -> Array:
 			id = &"bedroom", north = true, floor = Color(0.5, 0.42, 0.36), wall = Color(0.7, 0.66, 0.78),
 			doors = {&"L": &"lobby", &"R": &"main_bathroom"},
 			safe = [Vector3(1.1, 0, -2.25), PI, "2718"],
-			note = [Vector3(0, 1.4, 0.77), 180.0],
+			note = [Vector3(0, 1.3, 0.77), 180.0],
+			button = Vector2(0, 0.575),
 			furniture = [
 				["Headboard", Vector3(1.7, 1.0, 0.08), Vector3(0, 0.5, -2.46), wood],
 				["Bed", Vector3(1.6, 0.45, 2.0), Vector3(0, 0.225, -1.45), wood],
 				["Blanket", Vector3(1.62, 0.06, 1.4), Vector3(0, 0.48, -1.15), fabric],
 				["Pillow", Vector3(1.3, 0.12, 0.35), Vector3(0, 0.51, -2.2), white],
-				["Lamp", Vector3(0.15, 0.35, 0.15), Vector3(1.55, 0.925, -1.8), Color(0.95, 0.85, 0.5)],
 				["Wardrobe", Vector3(0.85, 2.0, 0.6), Vector3(-1.35, 1.0, -2.18), Color(0.38, 0.27, 0.17)],
-				["Desk", Vector3(0.5, 0.75, 1.0), Vector3(1.55, 0.375, -1.5), wood],
-				["DeskChair", Vector3(0.4, 0.45, 0.4), Vector3(1.1, 0.225, -1.5), dark],
 				["Rug", Vector3(1.2, 0.01, 0.6), Vector3(0, 0.005, -0.25), Color(0.6, 0.55, 0.7)],
-				["LaundryBasket", Vector3(0.4, 0.45, 0.4), Vector3(-0.55, 0.225, 0.5), Color(0.8, 0.75, 0.6)],
-				["Chair", Vector3(0.4, 0.9, 0.4), Vector3(0.55, 0.45, 0.5), fabric],
 			],
-			labels = [["BEDROOM", Vector3(0, 2.1, -2.45), 0.0, 0.003]],
+			labels = [["BEDROOM", Vector3(0, 2.3, -2.45), 0.0, 0.002]],
 		},
 		{
 			id = &"kitchen", north = true, floor = Color(0.55, 0.5, 0.44), wall = Color(0.78, 0.74, 0.64),
 			doors = {&"C": &"lobby"},
 			safe = [Vector3(1.45, 0, -2.25), PI, "4719"],
-			note = [Vector3(-0.95, 1.4, 0.77), 180.0],
+			note = [Vector3(-0.95, 1.3, 0.77), 180.0],
+			button = Vector2(-0.95, 0.575),
 			furniture = [
 				["Counter", Vector3(2.9, 0.9, 0.6), Vector3(-0.35, 0.45, -2.2), white],
 				["Worktop", Vector3(2.94, 0.04, 0.64), Vector3(-0.35, 0.92, -2.18), Color(0.25, 0.25, 0.27)],
@@ -132,31 +131,30 @@ func _rooms() -> Array:
 				["Shelf", Vector3(0.8, 0.04, 0.25), Vector3(1.1, 1.0, 0.64), wood],
 				["CoatRack", Vector3(0.06, 1.7, 0.06), Vector3(1.55, 0.85, 0.4), wood],
 			],
-			labels = [["KITCHEN", Vector3(0, 2.1, -2.45), 0.0, 0.003]],
+			labels = [["KITCHEN", Vector3(0, 2.3, -2.45), 0.0, 0.002]],
 		},
 		{
 			id = &"living_room", north = true, floor = Color(0.46, 0.38, 0.3), wall = Color(0.62, 0.7, 0.62),
 			doors = {&"R": &"lobby", &"L": &"bathroom"},
 			safe = [Vector3(1.35, 0, -2.25), PI, "3141"],
-			note = [Vector3(0, 1.4, 0.77), 180.0],
+			note = [Vector3(0, 1.3, 0.77), 180.0],
+			button = Vector2(0, 0.575),
 			furniture = [
 				["TVStand", Vector3(1.6, 0.5, 0.45), Vector3(0, 0.25, -2.25), dark],
 				["TV", Vector3(1.2, 0.7, 0.06), Vector3(0, 0.95, -2.36), Color(0.05, 0.05, 0.07)],
 				["CoffeeTable", Vector3(1.0, 0.4, 0.5), Vector3(0, 0.2, -1.75), wood],
 				["Sofa", Vector3(1.6, 0.8, 0.8), Vector3(0, 0.4, -1.05), Color(0.55, 0.3, 0.25)],
 				["Bookshelf", Vector3(0.4, 1.8, 1.2), Vector3(-1.6, 0.9, -1.8), wood],
-				["Armchair", Vector3(0.8, 0.8, 0.8), Vector3(1.35, 0.4, -1.45), fabric],
-				["Plant", Vector3(0.3, 1.0, 0.3), Vector3(0.55, 0.5, 0.55), Color(0.2, 0.5, 0.25)],
-				["SideTable", Vector3(0.4, 0.5, 0.4), Vector3(-0.55, 0.25, 0.5), wood],
 			],
-			labels = [["LIVING ROOM", Vector3(0, 2.1, -2.45), 0.0, 0.003]],
+			labels = [["LIVING ROOM", Vector3(0, 2.3, -2.45), 0.0, 0.002]],
 		},
 		{
 			# South room, entered from the bedroom's R door. Door at R: keep x 0.7..1.7, z 0..0.5 clear.
 			id = &"main_bathroom", north = false, floor = Color(0.75, 0.75, 0.72), wall = Color(0.6, 0.75, 0.8),
 			doors = {&"R": &"bedroom"},
 			safe = [Vector3(0.55, 0, 1.65), 0.0, "1618"],
-			note = [Vector3(0.3, 1.5, 0.0), 0.0],
+			note = [Vector3(0.3, 1.35, 0.0), 0.0],
+			button = Vector2(0.3, 0.22),
 			furniture = [
 				["Bathtub", Vector3(1.7, 0.55, 0.8), Vector3(-0.8, 0.275, 1.45), white],
 				["Toilet", Vector3(0.65, 0.45, 0.4), Vector3(-1.45, 0.225, 0.5), white],
@@ -165,14 +163,15 @@ func _rooms() -> Array:
 				["Mirror", Vector3(0.04, 0.7, 0.6), Vector3(1.77, 1.5, 1.4), Color(0.75, 0.85, 0.9)],
 				["BathMat", Vector3(0.8, 0.01, 0.5), Vector3(-0.8, 0.005, 0.8), Color(0.9, 0.5, 0.5)],
 			],
-			labels = [["MAIN BATHROOM", Vector3(0, 2.0, 1.84), 180.0, 0.003]],
+			labels = [["MAIN BATHROOM", Vector3(0, 2.3, 1.84), 180.0, 0.002]],
 		},
 		{
 			# South room, entered from the living room's L door. Door at L: keep x -1.7..-0.7, z 0..0.5 clear.
 			id = &"bathroom", north = false, floor = Color(0.72, 0.74, 0.76), wall = Color(0.75, 0.82, 0.78),
 			doors = {&"L": &"living_room"},
 			safe = [Vector3(-0.7, 0, 1.65), 0.0, "5772"],
-			note = [Vector3(-0.3, 1.5, 0.0), 0.0],
+			note = [Vector3(-0.3, 1.35, 0.0), 0.0],
+			button = Vector2(-0.3, 0.22),
 			furniture = [
 				["Shower", Vector3(0.9, 2.0, 0.9), Vector3(1.3, 1.0, 1.4), Color(0.6, 0.75, 0.85)],
 				["Toilet", Vector3(0.4, 0.45, 0.65), Vector3(0.3, 0.225, 1.5), white],
@@ -181,7 +180,7 @@ func _rooms() -> Array:
 				["Mirror", Vector3(0.04, 0.7, 0.6), Vector3(-1.77, 1.5, 1.4), Color(0.75, 0.85, 0.9)],
 				["Washer", Vector3(0.6, 0.85, 0.6), Vector3(1.45, 0.425, 0.45), white],
 			],
-			labels = [["BATHROOM", Vector3(0, 2.0, 1.84), 180.0, 0.003]],
+			labels = [["BATHROOM", Vector3(0, 2.3, 1.84), 180.0, 0.002]],
 		},
 	]
 
@@ -233,6 +232,8 @@ func _build(spec: Dictionary) -> Node3D:
 		_add(room, slot)
 	if spec.has("safe"):
 		_safe(room, spec.id, spec.safe, spec.note)
+	if spec.has("button"):
+		_button(room, spec.button)
 	if spec.has("frame"):
 		var frame := Node3D.new()
 		frame.name = "PortraitFrame"
@@ -311,7 +312,7 @@ func _door(room: Node3D, from: StringName, to: StringName, x: float, north: bool
 				Vector3(x + s * (DOOR.x * 0.5 + 0.025), DOOR.y * 0.5, side * 0.02), frame_c, false)
 	_box(room, "Door%sHead" % tag, Vector3(DOOR.x + 0.1, 0.05, 0.04),
 			Vector3(x, DOOR.y + 0.025, side * 0.02), frame_c)
-	_label(room, NAMES[to].to_upper(), Vector3(x, 2.25, side * 0.04), 180.0 if north else 0.0, 0.0022)
+	_label(room, NAMES[to].to_upper(), Vector3(x, 2.3, side * 0.04), 180.0 if north else 0.0, 0.0016)
 
 
 func _slot_name(x: float) -> String:
@@ -386,7 +387,12 @@ func _save(room: Node, path: String) -> void:
 func _safe(room: Node3D, id: StringName, safe_spec: Array, note_spec: Array) -> void:
 	var safe: Node3D = SAFE_SCENE.instantiate()
 	safe.name = "Safe"
-	safe.position = safe_spec[0]
+	# On a stand, so the keypad (1.1 m) and display (1.3 m) suit a standing
+	# person of about 150 cm. The piece inside is at about 0.6 m.
+	var stand_h := 0.4
+	var base: Vector3 = safe_spec[0]
+	_box(room, "SafeStand", Vector3(0.46, stand_h, 0.46), base + Vector3(0, stand_h * 0.5, 0), Color(0.3, 0.28, 0.26))
+	safe.position = base + Vector3(0, stand_h, 0)
 	safe.rotation.y = safe_spec[1]
 	safe.set(&"code", safe_spec[2])
 	safe.set(&"puzzle_id", "safe_" + String(id))
@@ -398,6 +404,7 @@ func _safe(room: Node3D, id: StringName, safe_spec: Array, note_spec: Array) -> 
 	var paper := _box(room, "CodeNotePaper", Vector3(0.3, 0.22, 0.01),
 			pos + facing * 0.006, Color(0.96, 0.94, 0.86), false)
 	paper.rotation_degrees.y = yaw
+	paper.visible = false  # shown by the red button
 	var clue := Label3D.new()
 	clue.name = "CodeNote"
 	clue.set_script(CLUE_SCRIPT)
@@ -409,4 +416,20 @@ func _safe(room: Node3D, id: StringName, safe_spec: Array, note_spec: Array) -> 
 	clue.outline_size = 0
 	clue.modulate = Color(0.12, 0.1, 0.1)
 	clue.text = "SAFE"
+	clue.visible = false  # shown by the red button
 	_add(room, clue)
+
+
+## A small table with a red button. Pressing it shows the code note on the wall
+## in front (the note starts hidden), so the code is not readable from afar.
+## pos = table position (x, z) on the floor.
+func _button(room: Node3D, pos: Vector2) -> void:
+	const TABLE := Vector3(0.6, 0.75, 0.4)
+	_box(room, "ButtonTable", TABLE, Vector3(pos.x, TABLE.y * 0.5, pos.y), Color(0.42, 0.3, 0.2))
+	var button := Node3D.new()
+	button.name = "RevealButton"
+	button.set_script(BUTTON_SCRIPT)
+	button.position = Vector3(pos.x, TABLE.y, pos.y)
+	var paths: Array[NodePath] = [NodePath("../CodeNote"), NodePath("../CodeNotePaper")]
+	button.set(&"reveal", paths)  # must be a typed array, or it is silently dropped
+	_add(room, button)

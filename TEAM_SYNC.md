@@ -160,6 +160,15 @@ Weekends are buffer only.
 
 Newest first. Format: `YYYY-MM-DD, name: what changed (files)`. Mention ticket IDs.
 
+- 2026-12-06, Narmeen: apartment changes. Start in front of the lobby portrait facing the doors;
+  desktop eye height 1.43 m (152 cm person). Red button on a small table in every room: the
+  code note starts hidden and appears when the button is touched (`apartment/reveal_button.gd`,
+  desktop B). Safes on a 40 cm stand (keypad 1.1 m, display 1.3 m). Distance blur on the door
+  previews only (B-01, `connectors/portal.gd` + `portal_screen.gdshader`, desktop V): the room
+  you are in is always sharp; the room behind a door is blurred by blur_max * (1 - e^(-1.4 *
+  (d - 0.3))), d = metres from the opening, so it comes into focus in the last steps before the
+  door. 17-tap blur in the screen shader, no camera depth of field. Walls 2.7 m, signs smaller, bedroom desk/chair and
+  living-room armchair and alcove clutter removed. Walk test 63/63. Not yet on the headset.
 - 2026-12-05, Narmeen: `main.tscn` is now the apartment (was `apartment/apartment.tscn`), so F5
   and every Quest build start in the house; `run/main_scene` is unchanged. Ahmed's old main
   scene (rig + room_01/room_02, Tab switches rooms) moved to `tests/rig_test.tscn` with its
