@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://apartment/apartment.gd" id="1_b8i5j"]
+[ext_resource type="PackedScene" path="res://apartment/rooms/lobby.tscn" id="2_bskws"]
+[ext_resource type="PackedScene" path="res://apartment/rooms/bedroom.tscn" id="3_ldbqw"]
+[ext_resource type="PackedScene" path="res://apartment/rooms/kitchen.tscn" id="4_xw5fh"]
+[ext_resource type="PackedScene" path="res://apartment/rooms/living_room.tscn" id="5_68yyx"]
+[ext_resource type="PackedScene" path="res://apartment/rooms/main_bathroom.tscn" id="6_cvawr"]
+[ext_resource type="PackedScene" path="res://apartment/rooms/bathroom.tscn" id="7_eu0wd"]
+
+[node name="PortalApartment" type="Node3D" unique_id=741202460]
+script = ExtResource("1_b8i5j")
+
+[node name="Rooms" type="Node3D" parent="." unique_id=1913857597]
+
+[node name="lobby" parent="Rooms" unique_id=896341976 instance=ExtResource("2_bskws")]
+
+[node name="bedroom" parent="Rooms" unique_id=1747278411 instance=ExtResource("3_ldbqw")]
+
+[node name="kitchen" parent="Rooms" unique_id=622654733 instance=ExtResource("4_xw5fh")]
+
+[node name="living_room" parent="Rooms" unique_id=217614721 instance=ExtResource("5_68yyx")]
+
+[node name="main_bathroom" parent="Rooms" unique_id=1270227808 instance=ExtResource("6_cvawr")]
+
+[node name="bathroom" parent="Rooms" unique_id=165092982 instance=ExtResource("7_eu0wd")]

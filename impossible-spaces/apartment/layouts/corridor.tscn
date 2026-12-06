@@ -1,0 +1,206 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://apartment/apartment.gd" id="1_byhab"]
+[ext_resource type="PackedScene" path="res://apartment/rooms_corridor/lobby.tscn" id="2_extxf"]
+[ext_resource type="PackedScene" path="res://apartment/rooms_corridor/bedroom.tscn" id="3_afwb1"]
+[ext_resource type="PackedScene" path="res://apartment/rooms_corridor/kitchen.tscn" id="4_8h75o"]
+[ext_resource type="PackedScene" path="res://apartment/rooms_corridor/living_room.tscn" id="5_sx8bk"]
+[ext_resource type="PackedScene" path="res://apartment/rooms_corridor/main_bathroom.tscn" id="6_yf255"]
+[ext_resource type="PackedScene" path="res://apartment/rooms_corridor/bathroom.tscn" id="7_3m2td"]
+[ext_resource type="PackedScene" path="res://apartment/rooms_corridor/corridor_bedroom.tscn" id="8_0cff4"]
+[ext_resource type="PackedScene" path="res://apartment/rooms_corridor/corridor_kitchen.tscn" id="9_8cems"]
+[ext_resource type="PackedScene" path="res://apartment/rooms_corridor/corridor_living_room.tscn" id="10_x71s5"]
+[ext_resource type="PackedScene" path="res://apartment/rooms_corridor/corridor_main_bathroom.tscn" id="11_njuty"]
+[ext_resource type="PackedScene" path="res://apartment/rooms_corridor/corridor_bathroom.tscn" id="12_qwgmd"]
+[ext_resource type="Script" path="res://apartment/corridor/airlock.gd" id="13_w2f23"]
+[ext_resource type="Script" path="res://apartment/door_leaf.gd" id="14_13yqj"]
+
+[node name="CorridorApartment" type="Node3D" unique_id=975988788]
+script = ExtResource("1_byhab")
+technique = 1
+
+[node name="Rooms" type="Node3D" parent="." unique_id=1095724345]
+
+[node name="lobby" parent="Rooms" unique_id=713733483 instance=ExtResource("2_extxf")]
+
+[node name="bedroom" parent="Rooms" unique_id=480539674 instance=ExtResource("3_afwb1")]
+
+[node name="kitchen" parent="Rooms" unique_id=328633708 instance=ExtResource("4_8h75o")]
+
+[node name="living_room" parent="Rooms" unique_id=1682373424 instance=ExtResource("5_sx8bk")]
+
+[node name="main_bathroom" parent="Rooms" unique_id=2049313845 instance=ExtResource("6_yf255")]
+
+[node name="bathroom" parent="Rooms" unique_id=1017803272 instance=ExtResource("7_3m2td")]
+
+[node name="corridor_bedroom" parent="Rooms" unique_id=120366165 instance=ExtResource("8_0cff4")]
+
+[node name="corridor_kitchen" parent="Rooms" unique_id=617684192 instance=ExtResource("9_8cems")]
+
+[node name="corridor_living_room" parent="Rooms" unique_id=213490205 instance=ExtResource("10_x71s5")]
+
+[node name="corridor_main_bathroom" parent="Rooms" unique_id=703483731 instance=ExtResource("11_njuty")]
+
+[node name="corridor_bathroom" parent="Rooms" unique_id=1063641868 instance=ExtResource("12_qwgmd")]
+
+[node name="Connectors" type="Node3D" parent="." unique_id=246189809]
+
+[node name="Airlock_lobby_corridor_bedroom" type="Node3D" parent="Connectors" unique_id=797462077]
+script = ExtResource("13_w2f23")
+zone = Rect2(-1.1111112, -0.6, 0.5555556, 0.6)
+from_room = &"lobby"
+to_room = &"corridor_bedroom"
+
+[node name="Outer" type="Node3D" parent="Connectors/Airlock_lobby_corridor_bedroom" unique_id=878974606]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, -0.03)
+script = ExtResource("14_13yqj")
+
+[node name="Inner" type="Node3D" parent="Connectors/Airlock_lobby_corridor_bedroom" unique_id=249862521]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.77, 0, -0.70000005)
+script = ExtResource("14_13yqj")
+
+[node name="Airlock_bedroom_corridor_bedroom" type="Node3D" parent="Connectors" unique_id=1742662285]
+script = ExtResource("13_w2f23")
+zone = Rect2(-1.1111112, 0, 0.5555556, 1.25)
+depth_sign = 1.0
+room_depth = 0.25
+corridor_depth = 0.4
+from_room = &"bedroom"
+to_room = &"corridor_bedroom"
+
+[node name="Outer" type="Node3D" parent="Connectors/Airlock_bedroom_corridor_bedroom" unique_id=757719257]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, 0.03)
+script = ExtResource("14_13yqj")
+
+[node name="Inner" type="Node3D" parent="Connectors/Airlock_bedroom_corridor_bedroom" unique_id=367388324]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.77, 0, 0.3578125)
+script = ExtResource("14_13yqj")
+size = Vector2(0.534375, 2.1)
+
+[node name="Airlock_lobby_corridor_kitchen" type="Node3D" parent="Connectors" unique_id=1815843154]
+script = ExtResource("13_w2f23")
+zone = Rect2(-0.2777778, -0.6, 0.5555556, 0.6)
+from_room = &"lobby"
+to_room = &"corridor_kitchen"
+
+[node name="Outer" type="Node3D" parent="Connectors/Airlock_lobby_corridor_kitchen" unique_id=1576186437]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.03)
+script = ExtResource("14_13yqj")
+
+[node name="Inner" type="Node3D" parent="Connectors/Airlock_lobby_corridor_kitchen" unique_id=1348451731]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.43, 0, -0.70000005)
+script = ExtResource("14_13yqj")
+
+[node name="Airlock_kitchen_corridor_kitchen" type="Node3D" parent="Connectors" unique_id=1117567575]
+script = ExtResource("13_w2f23")
+zone = Rect2(-0.2777778, 0, 0.5555556, 1.25)
+depth_sign = 1.0
+room_depth = 0.25
+corridor_depth = 0.4
+from_room = &"kitchen"
+to_room = &"corridor_kitchen"
+
+[node name="Outer" type="Node3D" parent="Connectors/Airlock_kitchen_corridor_kitchen" unique_id=1946233260]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.03)
+script = ExtResource("14_13yqj")
+
+[node name="Inner" type="Node3D" parent="Connectors/Airlock_kitchen_corridor_kitchen" unique_id=227476745]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.43, 0, 0.3578125)
+script = ExtResource("14_13yqj")
+size = Vector2(0.534375, 2.1)
+
+[node name="Airlock_lobby_corridor_living_room" type="Node3D" parent="Connectors" unique_id=452532502]
+script = ExtResource("13_w2f23")
+zone = Rect2(0.5555555, -0.6, 0.5555556, 0.6)
+from_room = &"lobby"
+to_room = &"corridor_living_room"
+
+[node name="Outer" type="Node3D" parent="Connectors/Airlock_lobby_corridor_living_room" unique_id=1019693063]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, -0.03)
+script = ExtResource("14_13yqj")
+
+[node name="Inner" type="Node3D" parent="Connectors/Airlock_lobby_corridor_living_room" unique_id=1724846965]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.77, 0, -0.70000005)
+script = ExtResource("14_13yqj")
+
+[node name="Airlock_living_room_corridor_living_room" type="Node3D" parent="Connectors" unique_id=381891474]
+script = ExtResource("13_w2f23")
+zone = Rect2(0.5555555, 0, 0.5555556, 1.25)
+depth_sign = 1.0
+room_depth = 0.25
+corridor_depth = 0.4
+from_room = &"living_room"
+to_room = &"corridor_living_room"
+
+[node name="Outer" type="Node3D" parent="Connectors/Airlock_living_room_corridor_living_room" unique_id=492284670]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, 0.03)
+script = ExtResource("14_13yqj")
+
+[node name="Inner" type="Node3D" parent="Connectors/Airlock_living_room_corridor_living_room" unique_id=1791763231]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.77, 0, 0.3578125)
+script = ExtResource("14_13yqj")
+size = Vector2(0.534375, 2.1)
+
+[node name="Airlock_main_bathroom_corridor_main_bathroom" type="Node3D" parent="Connectors" unique_id=1137315965]
+script = ExtResource("13_w2f23")
+zone = Rect2(0.5555555, -0.6, 0.5555556, 0.6)
+from_room = &"main_bathroom"
+to_room = &"corridor_main_bathroom"
+
+[node name="Outer" type="Node3D" parent="Connectors/Airlock_main_bathroom_corridor_main_bathroom" unique_id=2072743639]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, -0.03)
+script = ExtResource("14_13yqj")
+
+[node name="Inner" type="Node3D" parent="Connectors/Airlock_main_bathroom_corridor_main_bathroom" unique_id=600097481]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.77, 0, -0.70000005)
+script = ExtResource("14_13yqj")
+
+[node name="Airlock_bedroom_corridor_main_bathroom" type="Node3D" parent="Connectors" unique_id=1152630880]
+script = ExtResource("13_w2f23")
+zone = Rect2(0.5555555, 0, 0.5555556, 1.25)
+depth_sign = 1.0
+room_depth = 0.25
+corridor_depth = 0.4
+from_room = &"bedroom"
+to_room = &"corridor_main_bathroom"
+
+[node name="Outer" type="Node3D" parent="Connectors/Airlock_bedroom_corridor_main_bathroom" unique_id=968628421]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, 0.03)
+script = ExtResource("14_13yqj")
+
+[node name="Inner" type="Node3D" parent="Connectors/Airlock_bedroom_corridor_main_bathroom" unique_id=975794560]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.77, 0, 0.3578125)
+script = ExtResource("14_13yqj")
+size = Vector2(0.534375, 2.1)
+
+[node name="Airlock_bathroom_corridor_bathroom" type="Node3D" parent="Connectors" unique_id=1535418258]
+script = ExtResource("13_w2f23")
+zone = Rect2(-1.1111112, -0.6, 0.5555556, 0.6)
+from_room = &"bathroom"
+to_room = &"corridor_bathroom"
+
+[node name="Outer" type="Node3D" parent="Connectors/Airlock_bathroom_corridor_bathroom" unique_id=1149010424]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, -0.03)
+script = ExtResource("14_13yqj")
+
+[node name="Inner" type="Node3D" parent="Connectors/Airlock_bathroom_corridor_bathroom" unique_id=188740032]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.77, 0, -0.70000005)
+script = ExtResource("14_13yqj")
+
+[node name="Airlock_living_room_corridor_bathroom" type="Node3D" parent="Connectors" unique_id=670321218]
+script = ExtResource("13_w2f23")
+zone = Rect2(-1.1111112, 0, 0.5555556, 1.25)
+depth_sign = 1.0
+room_depth = 0.25
+corridor_depth = 0.4
+from_room = &"living_room"
+to_room = &"corridor_bathroom"
+
+[node name="Outer" type="Node3D" parent="Connectors/Airlock_living_room_corridor_bathroom" unique_id=1984703419]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, 0.03)
+script = ExtResource("14_13yqj")
+
+[node name="Inner" type="Node3D" parent="Connectors/Airlock_living_room_corridor_bathroom" unique_id=279216119]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.77, 0, 0.3578125)
+script = ExtResource("14_13yqj")
+size = Vector2(0.534375, 2.1)

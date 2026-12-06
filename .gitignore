@@ -11,3 +11,7 @@ impossible-spaces/android/
 *.idsig
 exports/
 logs/
+
+# Pulled study data (participants.csv has names: never commit)
+study_data/
+participants.csv

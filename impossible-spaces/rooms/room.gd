@@ -27,6 +27,10 @@ func _ready() -> void:
 	RoomManager.register_room(self)
 
 
+func _exit_tree() -> void:
+	RoomManager.unregister_room(self)
+
+
 func get_spawn() -> Marker3D:
 	return get_node_or_null(^"Spawn") as Marker3D
 

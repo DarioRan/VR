@@ -22,6 +22,9 @@ extends Node
 ##   code_entered    {"id": "P2", "ok": false, "entry": "1234"}  every keypad OK (safe, exit lock)
 ##   debug_locomotion_used                DebugLocomotion, once per session
 
+## Every logged row, for live listeners (the study recorder).
+signal event_logged(event_name: String, data: Dictionary)
+
 const HEADER := "t_ms,participant,technique,room,event,head_x,head_z,data"
 
 var participant_id: String = "P00"
@@ -67,6 +70,7 @@ func set_participant(id: String) -> void:
 
 ## Write one row. `data` is stored as JSON in the last column.
 func log_event(event_name: String, data: Dictionary = {}) -> void:
+	event_logged.emit(event_name, data)
 	if _file == null:
 		return
 	var head := Vector3.ZERO

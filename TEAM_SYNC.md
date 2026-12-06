@@ -160,6 +160,19 @@ Weekends are buffer only.
 
 Newest first. Format: `YYYY-MM-DD, name: what changed (files)`. Mention ticket IDs.
 
+- 2026-12-06, Narmeen: **user study app + corridor and hub apartments** (branch
+  `feature/study-techniques`, see `STUDY.md`). The same apartment built 3 ways by
+  `apartment/tools/build_apartment.gd`: `apartment/layouts/portal.tscn` (as before),
+  `corridor.tscn` (5 corridors, each with an airlock at both ends: rooms and corridors swap only
+  while both sliding doors are shut, `apartment/corridor/airlock.gd`, `apartment/door_leaf.gd`),
+  `hub.tscn` (the lobby is the hub with 5 doors, one room loaded behind the one open door,
+  `apartment/hub/hub_doors.gd`). `main.tscn` is now the study app (`study/study_app.gd`): name,
+  technique choice (counterbalanced), start circle, trial, 8 questions (1 to 5). Data in
+  `user://study/`: participants.csv (names) and results_<TECHNIQUE>.csv + results_all.csv (ids
+  only). Measures: time, boundary hits/time, wall entries/time, wrong codes, distances, rooms, fps
+  (`study/study_recorder.gd`). Analysis: `study/analyze_study.gd` (mean/SD, best per measure,
+  Friedman). Tests: apartment_walk 63, corridor_walk 51, hub_walk 63, study_flow 29, smoke 48,
+  all pass. Not yet on the headset.
 - 2026-12-06, Narmeen: apartment changes. Start in front of the lobby portrait facing the doors;
   desktop eye height 1.43 m (152 cm person). Red button on a small table in every room: the
   code note starts hidden and appears when the button is touched (`apartment/reveal_button.gd`,
@@ -270,6 +283,13 @@ Newest first. Format: `YYYY-MM-DD, name: what changed (files)`. Mention ticket I
 
 Any change to a shared API, signal, scene structure or project setting. Say who is affected.
 
+- 2026-12-06, Narmeen (branch `feature/study-techniques`): the root of `main.tscn` is the study
+  app; the apartment is loaded as a layout under `World` (`apartment/layouts/*.tscn`), and
+  `apartment.gd` finds the rig through the group `xr_origin`. New: `RoomManager.unregister_room()`
+  (rooms unregister on exit, so layouts can be swapped), `EventLogger.event_logged` signal,
+  WallFade counts every *active* room (the hub plus its open room). Affects: A (the rig is in
+  main.tscn as before), C (corridor and hub layouts exist now: review before building your own),
+  D (study data and logging).
 - 2026-12-05, Narmeen: `res://main.tscn` is the apartment; the old rig + test rooms scene is
   `res://tests/rig_test.tscn` (same uid, so editor links follow). Load that one for rig tests.
   Affects: A (your test scene moved), everyone (F5 / Quest builds now start in the apartment).
@@ -333,9 +353,9 @@ All rooms are centred on the 2.5 x 2.5 m play area. Stride gain = room size / 2.
 
 | Layout | Connections (from -> to : connector) | Owner | Status |
 |---|---|---|---|
-| Portals | | B + C | to design |
-| Corridors | | C | to design |
-| Hub | | C | to design |
+| Portals | lobby L/C/R -> bedroom/kitchen/living room, bedroom -> main bathroom, living room -> bathroom : door previews | B + C | v0 (`apartment/layouts/portal.tscn`) |
+| Corridors | same doors, each through a corridor with an airlock at both ends | C | v0 by B (`apartment/layouts/corridor.tscn`) |
+| Hub | lobby = hub with 5 doors (one per room), rooms only through the hub | C | v0 by B (`apartment/layouts/hub.tscn`) |
 | Puzzle mode | portals + corridors mix (P2 needs a portal) | C + D | to design |
 
 ## Scene ownership

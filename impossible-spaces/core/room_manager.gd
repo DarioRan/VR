@@ -23,6 +23,14 @@ func register_room(room: Room) -> void:
 		room.set_active(false)
 
 
+## Rooms call this when they leave the tree (a layout is unloaded).
+func unregister_room(room: Room) -> void:
+	if _rooms.get(room.room_id) == room:
+		_rooms.erase(room.room_id)
+	if current_room == room:
+		current_room = null
+
+
 func get_room(room_id: StringName) -> Room:
 	return _rooms.get(room_id)
 

@@ -17,7 +17,7 @@ var fade: Node
 
 func _check(ok: bool, what: String) -> void:
 	if not ok: fails += 1
-	print("PASS  " if ok else "FAIL  ", what, "   (in ", rm.current_room.room_id, ")")
+	print("PASS  " if ok else "FAIL  ", what, "   (in ", rm.current_room.room_id if rm.current_room != null else &"-", ")")
 
 func _walk(to: Vector2, steps := 40) -> void:
 	var from := cam.position
@@ -116,8 +116,11 @@ func _previews() -> int:
 func _initialize() -> void:
 	root.size = Vector2i(1152, 648)
 	var main: Node3D = load("res://main.tscn").instantiate()
-	app = main
 	root.add_child(main)
+	for i in 5:
+		await process_frame
+	main.end_on_finish = false
+	app = main.begin_trial()  # portal layout, skipping the study menu
 	for i in 10:
 		await process_frame
 	rm = root.get_node("RoomManager")

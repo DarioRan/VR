@@ -1,7 +1,9 @@
 extends Node3D
 ## The whole apartment on one 2.5 x 2.5 m real floor. Owner: B (Narmeen),
 ## rooms and puzzle from Sofia's lobby prototype (C).
-## The main scene (main.tscn, F5; also what the headset starts). Layout and stride curves:
+## Root of a layout scene (apartment/layouts/portal.tscn, corridor.tscn,
+## hub.tscn), loaded by the study app (main.tscn, study/study_app.gd) under its
+## World node; the XR rig lives in main.tscn. Layouts, rooms and stride curves:
 ## apartment/tools/build_apartment.gd. The old rig test scene is tests/rig_test.tscn.
 ##
 ## Desktop keys: W A S D walk on the real floor, arrows turn, H debug HUD,
@@ -17,6 +19,12 @@ extends Node3D
 const Piece = preload("res://lobby_prototype/piece.gd")
 const Frame = preload("res://lobby_prototype/portrait_frame.gd")
 
+## All five pieces are in the portrait: the task is done.
+signal finished
+
+## Room connection technique of this layout (Connector.Technique: 0 portals,
+## 1 corridors, 2 hub). Logged with every event.
+@export var technique: int = 0
 @export var start_room: StringName = &"lobby"
 ## Real position where the visitor starts: just in front of the portrait on
 ## the lobby's south wall (virtual z 1.3, the frame is at 1.79), facing the
@@ -26,14 +34,18 @@ const Frame = preload("res://lobby_prototype/portrait_frame.gd")
 ## On the headset you see from your own real eye height.
 @export var desktop_eye_height: float = 1.43
 
-@onready var _origin: XROrigin3D = $XROrigin3D
-
 ## Desktop P key: how close (virtual metres) a piece or the frame must be.
 const REACH := 1.5
 var _pieces: Array[Node3D] = []
+var _origin: XROrigin3D
 
 
 func _ready() -> void:
+	# The rig is in main.tscn (group xr_origin), or a sibling in older test scenes.
+	_origin = get_tree().get_first_node_in_group(&"xr_origin") as XROrigin3D
+	if _origin == null:
+		_origin = get_node_or_null(^"../XROrigin3D") as XROrigin3D
+	RoomManager.set_technique(technique)
 	# Rooms registered themselves in their own _ready(), which runs before this one.
 	for hand in [&"LeftHand", &"RightHand"]:
 		var c := _origin.get_node_or_null(NodePath(hand))
@@ -154,8 +166,24 @@ func _flat_distance(a: Node3D, b: Node3D) -> float:
 	return Vector2(d.x, d.z).length()
 
 
+## The room the visitor is actually standing in (for the study's room counts).
+## Hub layout: the hub room behind an open door only counts once you are in it.
+func occupied_room() -> StringName:
+	var hub := find_child("HubDoors", true, false)
+	if hub != null:
+		return hub.call(&"occupied_room")
+	var room := RoomManager.current_room
+	return room.room_id if room != null else &""
+
+
+func pieces_placed() -> int:
+	var frame := get_tree().get_first_node_in_group(&"portrait_frame")
+	return (frame.get(&"attached") as Dictionary).size() if frame != null else 0
+
+
 func _on_portrait_completed(frame: Node3D) -> void:
 	EventLogger.log_event("puzzle_solved", {"id": "portrait"})
+	finished.emit()
 	var l := Label3D.new()
 	l.text = "Portrait complete!"
 	l.pixel_size = 0.003

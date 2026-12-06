@@ -1,0 +1,160 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://connectors/warp/warp_room.gd" id="1_s1ic2"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qmsak"]
+albedo_color = Color(0.62, 0.6, 0.56, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_scnwq"]
+material = SubResource("StandardMaterial3D_qmsak")
+size = Vector3(0.06, 2.7, 0.09999998)
+
+[sub_resource type="BoxMesh" id="BoxMesh_nrtew"]
+material = SubResource("StandardMaterial3D_qmsak")
+size = Vector3(0.06, 2.7, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_psbx1"]
+material = SubResource("StandardMaterial3D_qmsak")
+size = Vector3(0.06, 0.6000001, 0.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_u2k2i"]
+material = SubResource("StandardMaterial3D_qmsak")
+size = Vector3(0.06, 2.7, 0.090625)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tpfv6"]
+material = SubResource("StandardMaterial3D_qmsak")
+size = Vector3(0.06, 2.7, 0.15)
+
+[sub_resource type="BoxMesh" id="BoxMesh_sjeij"]
+material = SubResource("StandardMaterial3D_qmsak")
+size = Vector3(0.06, 0.6000001, 0.534375)
+
+[sub_resource type="BoxMesh" id="BoxMesh_01rha"]
+material = SubResource("StandardMaterial3D_qmsak")
+size = Vector3(0.06, 2.7, 1.975)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1fmjd"]
+material = SubResource("StandardMaterial3D_qmsak")
+size = Vector3(0.06, 2.7, 1.85)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ybstg"]
+material = SubResource("StandardMaterial3D_qmsak")
+size = Vector3(1.64, 2.7, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ojctf"]
+material = SubResource("StandardMaterial3D_qmsak")
+size = Vector3(0.75, 2.7, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_slhki"]
+material = SubResource("StandardMaterial3D_qmsak")
+size = Vector3(0.92, 2.7, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ystar"]
+material = SubResource("StandardMaterial3D_qmsak")
+size = Vector3(0.8, 0.6000001, 0.06)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qwv2a"]
+albedo_color = Color(0.3, 0.28, 0.27, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wculm"]
+material = SubResource("StandardMaterial3D_qwv2a")
+size = Vector3(0.8, 0.05, 1.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_e6p1p"]
+material = SubResource("StandardMaterial3D_qwv2a")
+size = Vector3(0.8, 0.05, 0.775)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6rdwd"]
+material = SubResource("StandardMaterial3D_qwv2a")
+size = Vector3(0.72, 0.05, 1.85)
+
+[node name="corridor_bathroom" type="Node3D" unique_id=1063641868]
+script = ExtResource("1_s1ic2")
+gain_x = 1.44
+z_gains = PackedVector2Array(0, 2, 0.2, 0.5)
+room_id = &"corridor_bathroom"
+display_name = "Corridor (Bathroom - Living Room)"
+floor_size = Vector2(1.52, 1.975)
+
+[node name="Spawn" type="Marker3D" parent="." unique_id=241540587]
+
+[node name="StubDoorWallA" type="MeshInstance3D" parent="." unique_id=463867064]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.77, 1.35, -1.15)
+mesh = SubResource("BoxMesh_scnwq")
+metadata/solid = true
+
+[node name="StubDoorWallB" type="MeshInstance3D" parent="." unique_id=2138456740]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.77, 1.35, -0.15)
+mesh = SubResource("BoxMesh_nrtew")
+metadata/solid = true
+
+[node name="StubDoorWallTop" type="MeshInstance3D" parent="." unique_id=1732070167]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.77, 2.3999999, -0.70000005)
+mesh = SubResource("BoxMesh_psbx1")
+
+[node name="BoothDoorWallA" type="MeshInstance3D" parent="." unique_id=1398253202]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.77, 1.35, 0.0453125)
+mesh = SubResource("BoxMesh_u2k2i")
+metadata/solid = true
+
+[node name="BoothDoorWallB" type="MeshInstance3D" parent="." unique_id=1639074957]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.77, 1.35, 0.7)
+mesh = SubResource("BoxMesh_tpfv6")
+metadata/solid = true
+
+[node name="BoothDoorWallTop" type="MeshInstance3D" parent="." unique_id=294363533]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.77, 2.3999999, 0.3578125)
+mesh = SubResource("BoxMesh_sjeij")
+
+[node name="VestibuleWall" type="MeshInstance3D" parent="." unique_id=1719573098]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.63, 1.35, -0.2125)
+mesh = SubResource("BoxMesh_01rha")
+metadata/solid = true
+
+[node name="LaneWall" type="MeshInstance3D" parent="." unique_id=866064242]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.049999993, 1.35, -0.275)
+mesh = SubResource("BoxMesh_1fmjd")
+metadata/solid = true
+
+[node name="NorthEnd" type="MeshInstance3D" parent="." unique_id=40920051]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.84, 1.35, -1.23)
+mesh = SubResource("BoxMesh_ybstg")
+metadata/solid = true
+
+[node name="LaneEnd" type="MeshInstance3D" parent="." unique_id=2064859470]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.39499998, 1.35, 0.68)
+mesh = SubResource("BoxMesh_ojctf")
+metadata/solid = true
+
+[node name="BoothEnd" type="MeshInstance3D" parent="." unique_id=104086626]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 1.35, 0.805)
+mesh = SubResource("BoxMesh_slhki")
+metadata/solid = true
+
+[node name="DoorTop" type="MeshInstance3D" parent="." unique_id=1027662372]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 2.3999999, 0)
+mesh = SubResource("BoxMesh_ystar")
+
+[node name="FloorStub" type="MeshInstance3D" parent="." unique_id=707235939]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, -0.025, -0.6)
+mesh = SubResource("BoxMesh_wculm")
+
+[node name="FloorBooth" type="MeshInstance3D" parent="." unique_id=2037727001]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, -0.025, 0.3875)
+mesh = SubResource("BoxMesh_e6p1p")
+
+[node name="FloorLane" type="MeshInstance3D" parent="." unique_id=782185279]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.41, -0.025, -0.275)
+mesh = SubResource("BoxMesh_6rdwd")
+
+[node name="Sign_BATHROOM" type="Label3D" parent="." unique_id=1635924041]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.73, 2.35, -0.7)
+pixel_size = 0.0014
+text = "BATHROOM"
+font_size = 64
+
+[node name="Sign_LIVING_ROOM" type="Label3D" parent="." unique_id=223373235]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.73, 2.35, 0.4)
+pixel_size = 0.0014
+text = "LIVING ROOM"
+font_size = 64

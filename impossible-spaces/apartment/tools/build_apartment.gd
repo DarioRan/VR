@@ -25,8 +25,22 @@ extends SceneTree
 ##
 ## Boxes you could walk into (walls, furniture reaching below 0.5 m) get the meta
 ## "solid": WallFade darkens the view when your head goes into one.
+##
+## THREE LAYOUTS (Rebelo et al. 2025, same rooms, different connections), each
+## with its own room scenes and a layout scene in apartment/layouts/:
+##   PORTAL   apartment/rooms/           doors show the next room (portal preview).
+##   CORRIDOR apartment/rooms_corridor/  same doors, but each leads into a short
+##     vestibule; a U-shaped corridor joins the two vestibules. Doors close
+##     behind you and rooms swap while both are shut (apartment/corridor/airlock.gd).
+##   HUB      apartment/rooms_hub/       the lobby is a hub with 5 doors on its
+##     north wall; every room lies in the real north half behind its own door and
+##     is loaded while the door is closed (apartment/hub/hub_doors.gd).
 
 const OUT_DIR := "res://apartment/rooms/"
+const CORRIDOR_DIR := "res://apartment/rooms_corridor/"
+const HUB_DIR := "res://apartment/rooms_hub/"
+const LAYOUT_DIR := "res://apartment/layouts/"
+enum Mode { PORTAL, CORRIDOR, HUB }
 # Loaded at runtime: with -s this script compiles before the autoloads exist.
 var WARP_ROOM: Script
 var DOOR_SCRIPT: Script
@@ -35,6 +49,11 @@ var FRAME_SCRIPT: Script
 var SAFE_SCENE: PackedScene
 var CLUE_SCRIPT: Script
 var BUTTON_SCRIPT: Script
+var APARTMENT_SCRIPT: Script
+var LEAF_SCRIPT: Script
+var AIRLOCK_SCRIPT: Script
+var HUB_SCRIPT: Script
+var _north_map: Node  # a WarpRoom with the north curve, for real -> virtual z
 
 const GAIN_X := 1.44
 const NORTH_Z := [Vector2(0.0, 2.0), Vector2(0.2, 0.5)]
@@ -51,7 +70,40 @@ const NAMES := {
 	&"bathroom": "Bathroom",
 }
 
+## CORRIDOR layout: one corridor per door pair, [id, south room, north room,
+## door slot, side of the lane (+1 east of the door, -1 west)]. The south room's
+## vestibule (stub) is in the real north half behind its door; the north room's
+## vestibule is its booth (real south half). The lane runs beside both.
+const CORRIDORS := [
+	[&"corridor_bedroom", &"lobby", &"bedroom", &"L", 1.0],
+	[&"corridor_kitchen", &"lobby", &"kitchen", &"C", 1.0],
+	[&"corridor_living_room", &"lobby", &"living_room", &"R", -1.0],
+	[&"corridor_main_bathroom", &"main_bathroom", &"bedroom", &"R", -1.0],
+	[&"corridor_bathroom", &"bathroom", &"living_room", &"L", 1.0],
+]
+# Corridor geometry, real metres (+z south). Stub z -0.6..0, its side door
+# z -0.55..-0.15; booth z 0..1.25, its side door z 0.05..0.95; lane z -0.6..1.0,
+# 0.5 m wide. Virtual sizes follow from the stride curves.
+const STUB_Z := -0.6
+const STUB_DOOR := Vector2(-0.55, -0.15)
+const BOOTH_DOOR := Vector2(0.05, 0.95)
+const LANE_END_Z := 1.0
+const LANE_W := 0.72     # virtual (0.5 m real)
+const CORRIDOR_WALL := Color(0.62, 0.6, 0.56)
+const CORRIDOR_FLOOR := Color(0.3, 0.28, 0.27)
+
+## HUB layout: door x (virtual) of each room on the hub's north wall, 0.6 m wide.
+const HUB_SLOTS := {&"bedroom": -1.4, &"main_bathroom": -0.7, &"kitchen": 0.0,
+		&"bathroom": 0.7, &"living_room": 1.4}
+const HUB_DOOR := Vector2(0.6, 2.1)
+## HUB rooms have no alcove: the code note goes on the door wall, beside the
+## door, with the red button's table in front. [note x, note y, button x].
+const HUB_NOTES := {&"bedroom": [1.3, 1.3, 1.3], &"kitchen": [-1.0, 1.3, -1.0],
+		&"living_room": [-0.4, 1.3, -0.4], &"main_bathroom": [0.3, 1.35, 0.3],
+		&"bathroom": [-0.3, 1.35, -0.3]}
+
 var _mats: Dictionary = {}
+var _mode: Mode = Mode.PORTAL
 
 
 func _initialize() -> void:
@@ -62,11 +114,47 @@ func _initialize() -> void:
 	SAFE_SCENE = load("res://extension/puzzles/office_safe/office_safe.tscn")
 	CLUE_SCRIPT = load("res://extension/puzzles/office_safe/code_clue.gd")
 	BUTTON_SCRIPT = load("res://apartment/reveal_button.gd")
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
+	APARTMENT_SCRIPT = load("res://apartment/apartment.gd")
+	LEAF_SCRIPT = load("res://apartment/door_leaf.gd")
+	AIRLOCK_SCRIPT = load("res://apartment/corridor/airlock.gd")
+	HUB_SCRIPT = load("res://apartment/hub/hub_doors.gd")
+	_north_map = WARP_ROOM.new()
+	_north_map.set(&"z_gains", PackedVector2Array(NORTH_Z))
+	for dir in [OUT_DIR, CORRIDOR_DIR, HUB_DIR, LAYOUT_DIR]:
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
+
+	_mode = Mode.PORTAL
+	var portal_rooms: Array[String] = []
 	for spec in _rooms():
-		var room := _build(spec)
-		_save(room, OUT_DIR + String(spec.id) + ".tscn")
-	print("apartment rooms written to ", OUT_DIR)
+		var path: String = OUT_DIR + String(spec.id) + ".tscn"
+		_save(_build(spec), path)
+		portal_rooms.append(path)
+	_save_layout(LAYOUT_DIR + "portal.tscn", 0, portal_rooms, [])
+
+	_mode = Mode.CORRIDOR
+	var corridor_rooms: Array[String] = []
+	for spec in _rooms():
+		var path: String = CORRIDOR_DIR + String(spec.id) + ".tscn"
+		_save(_build(spec), path)
+		corridor_rooms.append(path)
+	var airlocks: Array[Node] = []
+	for c in CORRIDORS:
+		var path: String = CORRIDOR_DIR + String(c[0]) + ".tscn"
+		_save(_build_corridor(c), path)
+		corridor_rooms.append(path)
+		airlocks.append_array(_airlocks(c))
+	_save_layout(LAYOUT_DIR + "corridor.tscn", 1, corridor_rooms, airlocks)
+
+	_mode = Mode.HUB
+	var hub_rooms: Array[String] = []
+	for spec in _rooms():
+		var path: String = HUB_DIR + String(spec.id) + ".tscn"
+		_save(_build_hub_room(spec), path)
+		hub_rooms.append(path)
+	_save_layout(LAYOUT_DIR + "hub.tscn", 2, hub_rooms, [_hub_doors()])
+
+	_north_map.free()
+	print("apartment rooms and layouts written")
 	quit()
 
 
@@ -213,13 +301,21 @@ func _build(spec: Dictionary) -> Node3D:
 			Vector3(0, WALL_H * 0.5, z1 + WALL_T * 0.5), spec.wall)
 
 	var doors: Dictionary = spec.doors
+	var corridor := _mode == Mode.CORRIDOR
 	if north:
 		for slot in doors:
-			_booth(room, SLOT_X[slot], z1, spec.wall)
+			var side := _lane_side(spec.id, slot) if corridor else 0.0
+			_booth(room, SLOT_X[slot], z1, spec.wall, side)
 	else:
-		_door_wall(room, doors, spec.wall)
+		var xs: Array[float] = []
+		for slot in doors:
+			xs.append(SLOT_X[slot])
+		_door_wall(room, xs, DOOR.x, spec.wall)
+		if corridor:
+			for slot in doors:
+				_stub(room, SLOT_X[slot], _lane_side(spec.id, slot), spec.wall, spec.floor)
 	for slot in doors:
-		_door(room, spec.id, doors[slot], SLOT_X[slot], north)
+		_door(room, spec.id, doors[slot], SLOT_X[slot], north, not corridor)
 
 	for f in spec.furniture:
 		_box(room, f[0], f[1], f[2], f[3])
@@ -256,12 +352,19 @@ func _build(spec: Dictionary) -> Node3D:
 
 ## North rooms: a booth closes off the space behind a door (the real south half
 ## at that slot), so the door sits in a short wall with the alcove beside it.
-func _booth(room: Node3D, x: float, depth: float, c: Color) -> void:
+## CORRIDOR layout (side != 0): the booth is the corridor's vestibule and gets a
+## side door on that side (the corridor's lane lies beyond it).
+func _booth(room: Node3D, x: float, depth: float, c: Color, side: float = 0.0) -> void:
 	var tag := _slot_name(x)
 	for s: float in [-1.0, 1.0]:
 		var wx := x + s * (DOOR.x * 0.5 + WALL_T * 0.5)
-		_box(room, "Booth%s%s" % [tag, "E" if s > 0 else "W"], Vector3(WALL_T, WALL_H, depth),
-				Vector3(wx, WALL_H * 0.5, depth * 0.5), c)
+		var wname := "Booth%s%s" % [tag, "E" if s > 0 else "W"]
+		if side != 0.0 and s == side:
+			var d := Vector2(_vz(BOOTH_DOOR.x), _vz(BOOTH_DOOR.y))
+			_wall_z_open(room, wname, wx, 0.0, depth, d, c)
+		else:
+			_box(room, wname, Vector3(WALL_T, WALL_H, depth),
+					Vector3(wx, WALL_H * 0.5, depth * 0.5), c)
 	_box(room, "Booth%sTop" % tag, Vector3(DOOR.x + 2.0 * WALL_T, WALL_H - DOOR.y, WALL_T),
 			Vector3(x, (WALL_H + DOOR.y) * 0.5, WALL_T * 0.5), c)
 	# A booth next to a side wall: fill the thin gap to the wall.
@@ -273,38 +376,43 @@ func _booth(room: Node3D, x: float, depth: float, c: Color) -> void:
 
 
 ## South rooms: a wall along the door line with an opening per door.
-func _door_wall(room: Node3D, doors: Dictionary, c: Color) -> void:
-	var cuts: Array[float] = []
-	for slot in doors:
-		cuts.append(SLOT_X[slot])
+## xs = door centres (virtual x), width = doorway width. z_center: the wall's
+## centre line (default: just north of the door line).
+func _door_wall(room: Node3D, xs: Array[float], width: float, c: Color,
+		z_center: float = -WALL_T * 0.5, prefix: String = "DoorWall") -> void:
+	var cuts := xs.duplicate()
 	cuts.sort()
 	var x := -HALF_W
 	var i := 0
 	for d: float in cuts:
-		var left: float = d - DOOR.x * 0.5
+		var left: float = d - width * 0.5
 		if left - x > 0.001:
-			_box(room, "DoorWall%d" % i, Vector3(left - x, WALL_H, WALL_T),
-					Vector3((x + left) * 0.5, WALL_H * 0.5, -WALL_T * 0.5), c)
+			_box(room, "%s%d" % [prefix, i], Vector3(left - x, WALL_H, WALL_T),
+					Vector3((x + left) * 0.5, WALL_H * 0.5, z_center), c)
 			i += 1
-		_box(room, "DoorWall%sTop" % _slot_name(d), Vector3(DOOR.x, WALL_H - DOOR.y, WALL_T),
-				Vector3(d, (WALL_H + DOOR.y) * 0.5, -WALL_T * 0.5), c)
-		x = d + DOOR.x * 0.5
-	_box(room, "DoorWall%d" % i, Vector3(HALF_W - x, WALL_H, WALL_T),
-			Vector3((x + HALF_W) * 0.5, WALL_H * 0.5, -WALL_T * 0.5), c)
+		_box(room, "%s%sTop" % [prefix, _slot_name(d) if width >= DOOR.x else str(i)],
+				Vector3(width, WALL_H - DOOR.y, WALL_T),
+				Vector3(d, (WALL_H + DOOR.y) * 0.5, z_center), c)
+		x = d + width * 0.5
+	_box(room, "%s%d" % [prefix, i], Vector3(HALF_W - x, WALL_H, WALL_T),
+			Vector3((x + HALF_W) * 0.5, WALL_H * 0.5, z_center), c)
 
 
-## Door portal + frame + sign on the room's side. North rooms face north.
-func _door(room: Node3D, from: StringName, to: StringName, x: float, north: bool) -> void:
+## Door portal (portal = true) + frame + sign on the room's side. North rooms face north.
+## Without the portal it is a plain doorway (CORRIDOR layout: its door leaf
+## belongs to the corridor's airlock in the layout scene).
+func _door(room: Node3D, from: StringName, to: StringName, x: float, north: bool, portal: bool = true) -> void:
 	var tag := _slot_name(x)
-	var door := Node3D.new()
-	door.name = "Door%s_%s" % [tag, to]
-	door.set_script(DOOR_SCRIPT)
-	door.set(&"from_room", from)
-	door.set(&"to_room", to)
-	door.set(&"opening_size", DOOR)
-	door.position = Vector3(x, 0, 0)
-	door.rotation.y = PI if north else 0.0
-	_add(room, door)
+	if portal:
+		var door := Node3D.new()
+		door.name = "Door%s_%s" % [tag, to]
+		door.set_script(DOOR_SCRIPT)
+		door.set(&"from_room", from)
+		door.set(&"to_room", to)
+		door.set(&"opening_size", DOOR)
+		door.position = Vector3(x, 0, 0)
+		door.rotation.y = PI if north else 0.0
+		_add(room, door)
 	var side := -1.0 if north else 1.0  # the room's side of the door line
 	var frame_c := Color(0.2, 0.14, 0.1)
 	for s: float in [-1.0, 1.0]:
@@ -433,3 +541,308 @@ func _button(room: Node3D, pos: Vector2) -> void:
 	var paths: Array[NodePath] = [NodePath("../CodeNote"), NodePath("../CodeNotePaper")]
 	button.set(&"reveal", paths)  # must be a typed array, or it is silently dropped
 	_add(room, button)
+
+
+# ---------------------------------------------------------------- CORRIDOR layout
+
+## Real z -> virtual z on the north curve. All corridor geometry uses it: north
+## of the door line every room has gain 2, south of it the booths (north rooms)
+## and corridors share the north curve, so vestibules line up in every scene.
+func _vz(z_real: float) -> float:
+	return _north_map.call(&"warp_z", z_real)
+
+
+## The lane side (+1 / -1) of the corridor behind the door of room_id at slot.
+func _lane_side(room_id: StringName, slot: StringName) -> float:
+	for c in CORRIDORS:
+		if c[3] == slot and (c[1] == room_id or c[2] == room_id):
+			return c[4]
+	push_error("no corridor for %s %s" % [room_id, slot])
+	return 1.0
+
+
+## A wall along z at x, from z0 to z1 (virtual), with a doorway from d.x to d.y.
+func _wall_z_open(parent: Node, wname: String, x: float, z0: float, z1: float, d: Vector2, c: Color) -> void:
+	if d.x - z0 > 0.001:
+		_box(parent, wname + "A", Vector3(WALL_T, WALL_H, d.x - z0), Vector3(x, WALL_H * 0.5, (z0 + d.x) * 0.5), c)
+	if z1 - d.y > 0.001:
+		_box(parent, wname + "B", Vector3(WALL_T, WALL_H, z1 - d.y), Vector3(x, WALL_H * 0.5, (d.y + z1) * 0.5), c)
+	_box(parent, wname + "Top", Vector3(WALL_T, WALL_H - DOOR.y, d.y - d.x),
+			Vector3(x, (WALL_H + DOOR.y) * 0.5, (d.x + d.y) * 0.5), c)
+
+
+## A wall along x at z, from x0 to x1 (virtual).
+func _wall_x(parent: Node, wname: String, z: float, x0: float, x1: float, c: Color) -> void:
+	var a := minf(x0, x1)
+	var b := maxf(x0, x1)
+	_box(parent, wname, Vector3(b - a, WALL_H, WALL_T), Vector3((a + b) * 0.5, WALL_H * 0.5, z), c)
+
+
+## Lines of a corridor at slot x (virtual): a = the vestibule's side wall with
+## the side door, b = its other side wall, c = the lane's outer wall.
+func _lines(x: float, side: float) -> Dictionary:
+	var a := x + side * (DOOR.x * 0.5 + WALL_T * 0.5)
+	return {"a": a, "b": x - side * (DOOR.x * 0.5 + WALL_T * 0.5), "c": a + side * LANE_W}
+
+
+## South rooms (CORRIDOR layout): the vestibule behind a door, in the real north
+## half. Its side door (on `side`) leads into the corridor's lane.
+func _stub(room: Node3D, x: float, side: float, c: Color, floor_c: Color) -> void:
+	var tag := _slot_name(x)
+	var l := _lines(x, side)
+	var z0 := _vz(STUB_Z)
+	_wall_z_open(room, "Stub%sDoorWall" % tag, l.a, z0, 0.0, Vector2(_vz(STUB_DOOR.x), _vz(STUB_DOOR.y)), c)
+	_box(room, "Stub%sWall" % tag, Vector3(WALL_T, WALL_H, -z0), Vector3(l.b, WALL_H * 0.5, z0 * 0.5), c)
+	_wall_x(room, "Stub%sEnd" % tag, z0 - WALL_T * 0.5, l.b - side * WALL_T * 0.5, l.a + side * WALL_T * 0.5, c)
+	_box(room, "FloorStub%s" % tag, Vector3(DOOR.x, 0.05, -z0), Vector3(x, -0.025, z0 * 0.5), floor_c, false)
+
+
+## A corridor scene: stub + lane + booth, on the north curve.
+func _build_corridor(c: Array) -> Node3D:
+	var id: StringName = c[0]
+	var south: StringName = c[1]
+	var north: StringName = c[2]
+	var x: float = SLOT_X[c[3]]
+	var side: float = c[4]
+	var room: Node3D = WARP_ROOM.new()
+	room.name = String(id)
+	room.set(&"room_id", id)
+	room.set(&"display_name", "Corridor (%s - %s)" % [NAMES[south], NAMES[north]])
+	room.set(&"gain_x", GAIN_X)
+	room.set(&"z_gains", PackedVector2Array(NORTH_Z))
+	var spawn := Marker3D.new()
+	spawn.name = "Spawn"
+	_add(room, spawn)
+	var l := _lines(x, side)
+	var w := CORRIDOR_WALL
+	var z0 := _vz(STUB_Z)
+	var zb := _vz(1.25)          # booth end (the north room's south wall)
+	var zl := _vz(LANE_END_Z)
+	room.set(&"floor_size", Vector2(LANE_W + DOOR.x, zb - z0))
+	# Stub (the south room's vestibule) and booth (the north room's), side doors on line a
+	_wall_z_open(room, "StubDoorWall", l.a, z0, 0.0, Vector2(_vz(STUB_DOOR.x), _vz(STUB_DOOR.y)), w)
+	_wall_z_open(room, "BoothDoorWall", l.a, 0.0, zb, Vector2(_vz(BOOTH_DOOR.x), _vz(BOOTH_DOOR.y)), w)
+	# Outer side of stub and booth: one wall across the door line
+	_box(room, "VestibuleWall", Vector3(WALL_T, WALL_H, zb - z0), Vector3(l.b, WALL_H * 0.5, (z0 + zb) * 0.5), w)
+	# Lane outer wall, the north end (over stub and lane), the lane end, the booth end
+	_box(room, "LaneWall", Vector3(WALL_T, WALL_H, zl - z0), Vector3(l.c, WALL_H * 0.5, (z0 + zl) * 0.5), w)
+	_wall_x(room, "NorthEnd", z0 - WALL_T * 0.5, l.b - side * WALL_T * 0.5, l.c + side * WALL_T * 0.5, w)
+	_wall_x(room, "LaneEnd", zl + WALL_T * 0.5, l.a, l.c + side * WALL_T * 0.5, w)
+	_wall_x(room, "BoothEnd", zb + WALL_T * 0.5, l.b - side * WALL_T * 0.5, l.a + side * WALL_T * 0.5, w)
+	# Above the doorway between stub and booth (both door leaves are shut here)
+	_box(room, "DoorTop", Vector3(DOOR.x, WALL_H - DOOR.y, WALL_T), Vector3(x, (WALL_H + DOOR.y) * 0.5, 0.0), w)
+	# Floors
+	var lane_x := (float(l.a) + float(l.c)) * 0.5
+	_box(room, "FloorStub", Vector3(DOOR.x, 0.05, -z0), Vector3(x, -0.025, z0 * 0.5), CORRIDOR_FLOOR, false)
+	_box(room, "FloorBooth", Vector3(DOOR.x, 0.05, zb), Vector3(x, -0.025, zb * 0.5), CORRIDOR_FLOOR, false)
+	_box(room, "FloorLane", Vector3(absf(float(l.c) - float(l.a)), 0.05, zl - z0),
+			Vector3(lane_x, -0.025, (z0 + zl) * 0.5), CORRIDOR_FLOOR, false)
+	# Signs over the two side doors, readable from the lane
+	var yaw := 90.0 if side > 0 else -90.0
+	_label(room, NAMES[south].to_upper(), Vector3(l.a + side * 0.04, 2.35, _vz(-0.35)), yaw, 0.0014)
+	_label(room, NAMES[north].to_upper(), Vector3(l.a + side * 0.04, 2.35, _vz(0.5)), yaw, 0.0014)
+	_set_owner(room, room)
+	return room
+
+
+## A door leaf (door_leaf.gd) at a doorway. yaw 90: the leaf lies along z.
+func _leaf(lname: String, pos: Vector3, width: float, yaw_deg: float) -> Node3D:
+	var leaf := Node3D.new()
+	leaf.name = lname
+	leaf.set_script(LEAF_SCRIPT)
+	leaf.set(&"size", Vector2(width, DOOR.y))
+	leaf.position = pos
+	leaf.rotation_degrees.y = yaw_deg
+	return leaf
+
+
+## The two airlocks of a corridor (stub end and booth end), each with its two leaves.
+func _airlocks(c: Array) -> Array[Node]:
+	var x: float = SLOT_X[c[3]]
+	var side: float = c[4]
+	var l := _lines(x, side)
+	var real_x := Vector2((x - DOOR.x * 0.5) / GAIN_X, DOOR.x / GAIN_X)  # left edge, width
+	var stub: Node3D = AIRLOCK_SCRIPT.new()
+	stub.name = "Airlock_%s_%s" % [c[1], c[0]]
+	stub.set(&"from_room", c[1])
+	stub.set(&"to_room", c[0])
+	stub.set(&"zone", Rect2(real_x.x, STUB_Z, real_x.y, -STUB_Z))
+	stub.set(&"depth_sign", -1.0)
+	stub.set(&"room_depth", 0.18)
+	stub.set(&"corridor_depth", 0.3)
+	stub.add_child(_leaf("Outer", Vector3(x, 0, -WALL_T * 0.5), DOOR.x, 0.0), true)
+	var sd := Vector2(_vz(STUB_DOOR.x), _vz(STUB_DOOR.y))
+	stub.add_child(_leaf("Inner", Vector3(l.a, 0, (sd.x + sd.y) * 0.5), sd.y - sd.x, 90.0), true)
+	var booth: Node3D = AIRLOCK_SCRIPT.new()
+	booth.name = "Airlock_%s_%s" % [c[2], c[0]]
+	booth.set(&"from_room", c[2])
+	booth.set(&"to_room", c[0])
+	booth.set(&"zone", Rect2(real_x.x, 0.0, real_x.y, 1.25))
+	booth.set(&"depth_sign", 1.0)
+	booth.set(&"room_depth", 0.25)
+	booth.set(&"corridor_depth", 0.4)
+	booth.add_child(_leaf("Outer", Vector3(x, 0, WALL_T * 0.5), DOOR.x, 0.0), true)
+	var bd := Vector2(_vz(BOOTH_DOOR.x), _vz(BOOTH_DOOR.y))
+	booth.add_child(_leaf("Inner", Vector3(l.a, 0, (bd.x + bd.y) * 0.5), bd.y - bd.x, 90.0), true)
+	return [stub, booth]
+
+
+# --------------------------------------------------------------------- HUB layout
+
+## HUB layout rooms. The lobby becomes the hub (real south half, 5 doors); every
+## other room is a real-north-half room behind its hub door, on the south curve
+## (gain 2 north of the door line, like the hub's own curve, so the hub and the
+## open room line up). South rooms (bathrooms) are mirrored into the north half.
+func _build_hub_room(spec: Dictionary) -> Node3D:
+	var id: StringName = spec.id
+	var room: Node3D = WARP_ROOM.new()
+	room.name = String(id)
+	room.set(&"room_id", id)
+	room.set(&"gain_x", GAIN_X)
+	room.set(&"z_gains", PackedVector2Array(SOUTH_Z))
+	var spawn := Marker3D.new()
+	spawn.name = "Spawn"
+	_add(room, spawn)
+	var depth := 2.0 * 1.25   # gain 2 over the real north half
+	if id == &"lobby":
+		room.set(&"display_name", "Hub (lobby)")
+		var z1: float = room.call(&"warp_z", 1.25)
+		room.set(&"floor_size", Vector2(2.0 * HALF_W, z1))
+		_box(room, "Floor", Vector3(2.0 * HALF_W, 0.05, z1), Vector3(0, -0.025, z1 * 0.5), spec.floor, false)
+		for s: float in [-1.0, 1.0]:
+			_box(room, "WallE" if s > 0 else "WallW", Vector3(WALL_T, WALL_H, z1),
+					Vector3(s * (HALF_W + WALL_T * 0.5), WALL_H * 0.5, z1 * 0.5), spec.wall)
+		_box(room, "WallS", Vector3(2.0 * HALF_W + 2.0 * WALL_T, WALL_H, WALL_T),
+				Vector3(0, WALL_H * 0.5, z1 + WALL_T * 0.5), spec.wall)
+		var xs: Array[float] = []
+		for r in HUB_SLOTS:
+			xs.append(HUB_SLOTS[r])
+		_door_wall(room, xs, HUB_DOOR.x, spec.wall)
+		for r in HUB_SLOTS:
+			_hub_frame(room, HUB_SLOTS[r], 1.0, NAMES[r].to_upper())
+		for f in spec.furniture:
+			_box(room, f[0], f[1], f[2], f[3])
+		for lb in spec.get("labels", []):
+			_label(room, lb[0], lb[1], lb[2], lb[3])
+		var frame := Node3D.new()
+		frame.name = "PortraitFrame"
+		frame.set_script(FRAME_SCRIPT)
+		frame.position = spec.frame
+		frame.rotation.y = PI
+		frame.add_to_group(&"portrait_frame", true)
+		_add(room, frame)
+		_floor_lines(room, 0.0, 1.25, false)
+		_set_owner(room, room)
+		return room
+	room.set(&"display_name", NAMES[id])
+	room.set(&"floor_size", Vector2(2.0 * HALF_W, depth))
+	var mirror: bool = not spec.north
+	_box(room, "Floor", Vector3(2.0 * HALF_W, 0.05, depth), Vector3(0, -0.025, -depth * 0.5), spec.floor, false)
+	for s: float in [-1.0, 1.0]:
+		_box(room, "WallE" if s > 0 else "WallW", Vector3(WALL_T, WALL_H, depth),
+				Vector3(s * (HALF_W + WALL_T * 0.5), WALL_H * 0.5, -depth * 0.5), spec.wall)
+	_box(room, "WallN", Vector3(2.0 * HALF_W + 2.0 * WALL_T, WALL_H, WALL_T),
+			Vector3(0, WALL_H * 0.5, -depth - WALL_T * 0.5), spec.wall)
+	# The room's own door wall, just north of the hub's (which holds the leaf).
+	var x: float = HUB_SLOTS[id]
+	var xs: Array[float] = [x]
+	_door_wall(room, xs, HUB_DOOR.x, spec.wall, -WALL_T * 1.5, "RoomDoorWall")
+	_hub_frame(room, x, -1.0, "HUB")
+	for f in spec.furniture:
+		var p: Vector3 = f[2]
+		if mirror:
+			p.z = -p.z
+		elif p.z > 0.0:
+			continue  # alcove furniture: no alcove in the hub layout
+		_box(room, f[0], f[1], p, f[3])
+	_label(room, NAMES[id].to_upper(), Vector3(0, 2.3, -depth + 0.05), 0.0, 0.002)
+	var safe: Array = spec.safe.duplicate()
+	if mirror:
+		var sp: Vector3 = safe[0]
+		safe[0] = Vector3(sp.x, sp.y, -sp.z)
+		safe[1] = PI - float(safe[1])
+	var n: Array = HUB_NOTES[id]
+	# Note on the door wall facing into the room; red button table in front of it.
+	_safe(room, id, safe, [Vector3(n[0], n[1], -WALL_T * 2.0), 180.0])
+	_button(room, Vector2(n[2], -0.42))
+	_floor_lines(room, -1.25, 0.0, true)
+	_set_owner(room, room)
+	return room
+
+
+## Frame posts, head and a sign for a hub doorway. side +1: the hub's side
+## (south), -1: the room's side (north).
+func _hub_frame(room: Node3D, x: float, side: float, text: String) -> void:
+	var tag := str(snappedi(x * 10.0, 1))
+	var frame_c := Color(0.2, 0.14, 0.1)
+	var z := side * 0.02 + (0.0 if side > 0 else -WALL_T * 2.0)
+	for s: float in [-1.0, 1.0]:
+		_box(room, "HubDoor%sPost%s" % [tag, "E" if s > 0 else "W"], Vector3(0.05, HUB_DOOR.y, 0.04),
+				Vector3(x + s * (HUB_DOOR.x * 0.5 + 0.025), HUB_DOOR.y * 0.5, z), frame_c, false)
+	_box(room, "HubDoor%sHead" % tag, Vector3(HUB_DOOR.x + 0.1, 0.05, 0.04),
+			Vector3(x, HUB_DOOR.y + 0.025, z), frame_c)
+	_label(room, text, Vector3(x, 2.3, z + side * 0.03), 0.0 if side > 0 else 180.0, 0.0011)
+
+
+func _floor_lines(room: Node3D, z_from: float, z_to: float, north: bool) -> void:
+	var lines := MeshInstance3D.new()
+	lines.name = "RealFloorLines"
+	lines.set_script(LINES_SCRIPT)
+	lines.set(&"z_from", z_from)
+	lines.set(&"z_to", z_to)
+	lines.set(&"color", Color(1.0, 0.6, 0.2) if north else Color(0.3, 0.95, 1.0))
+	_add(room, lines)
+
+
+## The hub's door controller with one leaf per room.
+func _hub_doors() -> Node3D:
+	var hub: Node3D = HUB_SCRIPT.new()
+	hub.name = "HubDoors"
+	var ids: Array[StringName] = []
+	var xs := PackedFloat32Array()
+	var i := 0
+	for r in HUB_SLOTS:
+		ids.append(r)
+		xs.append(HUB_SLOTS[r] / GAIN_X)
+		hub.add_child(_leaf("Door%d" % i, Vector3(HUB_SLOTS[r], 0, -WALL_T * 0.5), HUB_DOOR.x, 0.0), true)
+		i += 1
+	hub.set(&"rooms", ids)
+	hub.set(&"door_x", xs)
+	hub.set(&"half_width", HUB_DOOR.x * 0.5 / GAIN_X)
+	return hub
+
+
+# ------------------------------------------------------------------ layout scenes
+
+## A layout scene: the apartment script, the room scenes as instances under
+## Rooms, and the connectors (airlocks, hub doors) under Connectors.
+func _save_layout(path: String, technique: int, room_paths: Array[String], connectors: Array) -> void:
+	var root := Node3D.new()
+	root.name = ["PortalApartment", "CorridorApartment", "HubApartment"][technique]
+	root.set_script(APARTMENT_SCRIPT)
+	root.set(&"technique", technique)
+	var rooms := Node3D.new()
+	rooms.name = "Rooms"
+	root.add_child(rooms)
+	rooms.owner = root
+	for p in room_paths:
+		var packed := ResourceLoader.load(p, "", ResourceLoader.CACHE_MODE_REPLACE) as PackedScene
+		var inst := packed.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
+		rooms.add_child(inst, true)
+		inst.owner = root
+	if not connectors.is_empty():
+		var holder := Node3D.new()
+		holder.name = "Connectors"
+		root.add_child(holder)
+		holder.owner = root
+		for c: Node in connectors:
+			holder.add_child(c, true)
+			c.owner = root
+			for leaf in c.get_children():
+				leaf.owner = root
+	var scene := PackedScene.new()
+	var err := scene.pack(root)
+	if err == OK:
+		err = ResourceSaver.save(scene, path)
+	print("  ", path, " -> ", "ok" if err == OK else "error %d" % err)
+	root.free()

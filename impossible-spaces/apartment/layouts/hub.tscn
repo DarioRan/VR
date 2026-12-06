@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://apartment/apartment.gd" id="1_rd305"]
+[ext_resource type="PackedScene" path="res://apartment/rooms_hub/lobby.tscn" id="2_ng4la"]
+[ext_resource type="PackedScene" path="res://apartment/rooms_hub/bedroom.tscn" id="3_7buxg"]
+[ext_resource type="PackedScene" path="res://apartment/rooms_hub/kitchen.tscn" id="4_1mnvy"]
+[ext_resource type="PackedScene" path="res://apartment/rooms_hub/living_room.tscn" id="5_b4j8f"]
+[ext_resource type="PackedScene" path="res://apartment/rooms_hub/main_bathroom.tscn" id="6_ij65w"]
+[ext_resource type="PackedScene" path="res://apartment/rooms_hub/bathroom.tscn" id="7_ojbbk"]
+[ext_resource type="Script" path="res://apartment/hub/hub_doors.gd" id="8_tmimq"]
+[ext_resource type="Script" path="res://apartment/door_leaf.gd" id="9_r87o8"]
+
+[node name="HubApartment" type="Node3D" unique_id=1888767908]
+script = ExtResource("1_rd305")
+technique = 2
+
+[node name="Rooms" type="Node3D" parent="." unique_id=136034845]
+
+[node name="lobby" parent="Rooms" unique_id=471391011 instance=ExtResource("2_ng4la")]
+
+[node name="bedroom" parent="Rooms" unique_id=167313123 instance=ExtResource("3_7buxg")]
+
+[node name="kitchen" parent="Rooms" unique_id=596848152 instance=ExtResource("4_1mnvy")]
+
+[node name="living_room" parent="Rooms" unique_id=1728649127 instance=ExtResource("5_b4j8f")]
+
+[node name="main_bathroom" parent="Rooms" unique_id=648720153 instance=ExtResource("6_ij65w")]
+
+[node name="bathroom" parent="Rooms" unique_id=503835591 instance=ExtResource("7_ojbbk")]
+
+[node name="Connectors" type="Node3D" parent="." unique_id=1626143549]
+
+[node name="HubDoors" type="Node3D" parent="Connectors" unique_id=684192336]
+script = ExtResource("8_tmimq")
+rooms = Array[StringName]([&"bedroom", &"main_bathroom", &"kitchen", &"bathroom", &"living_room"])
+door_x = PackedFloat32Array(-0.9722222, -0.4861111, 0, 0.4861111, 0.9722222)
+half_width = 0.20833334161175623
+
+[node name="Door0" type="Node3D" parent="Connectors/HubDoors" unique_id=256482213]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0, -0.03)
+script = ExtResource("9_r87o8")
+size = Vector2(0.6, 2.1)
+
+[node name="Door1" type="Node3D" parent="Connectors/HubDoors" unique_id=90932318]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0, -0.03)
+script = ExtResource("9_r87o8")
+size = Vector2(0.6, 2.1)
+
+[node name="Door2" type="Node3D" parent="Connectors/HubDoors" unique_id=182997186]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.03)
+script = ExtResource("9_r87o8")
+size = Vector2(0.6, 2.1)
+
+[node name="Door3" type="Node3D" parent="Connectors/HubDoors" unique_id=320197702]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0, -0.03)
+script = ExtResource("9_r87o8")
+size = Vector2(0.6, 2.1)
+
+[node name="Door4" type="Node3D" parent="Connectors/HubDoors" unique_id=693794431]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0, -0.03)
+script = ExtResource("9_r87o8")
+size = Vector2(0.6, 2.1)

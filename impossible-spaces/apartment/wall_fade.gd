@@ -26,7 +26,12 @@ var _camera: XRCamera3D
 var _sphere: MeshInstance3D
 var _material: StandardMaterial3D
 var _note: Label3D
-var _rects: Dictionary = {}  # Room -> {"solids": Array[Rect2], "floor": Rect2}
+var _rects: Dictionary = {}  # Room -> {"solids": Array[Rect2], "floors": Array[Rect2]}
+
+
+## Forget cached room boxes (call after loading another layout).
+func clear_cache() -> void:
+	_rects.clear()
 
 
 func _ready() -> void:
@@ -76,25 +81,34 @@ func _physics_process(delta: float) -> void:
 
 
 ## 0 when the point is free, rising to 1 inside a solid box or outside the room.
+## Counts every visible room (the hub layout shows the hub and one room at once)
+## and every floor piece of a room (meshes named Floor...: corridors and
+## vestibules have several).
 func depth_at(p: Vector3) -> float:
-	var room := RoomManager.current_room
-	if room == null:
+	var floors: Array[Rect2] = []
+	var solids: Array[Rect2] = []
+	for room in _visible_rooms():
+		var info: Dictionary = _rects.get(room, {})
+		if info.is_empty():
+			info = _collect(room)
+			_rects[room] = info
+		floors.append_array(info.floors)
+		solids.append_array(info.solids)
+	if floors.is_empty() and solids.is_empty():
 		return 0.0
-	var info: Dictionary = _rects.get(room, {})
-	if info.is_empty():
-		info = _collect(room)
-		_rects[room] = info
 	var q := Vector2(p.x, p.z)
 	var deepest := 0.0
-	var floor_rect: Rect2 = info.floor
-	if floor_rect.has_area() and not floor_rect.has_point(q):
+	if not floors.is_empty():
 		# Out of the room (through a wall): darker the further out. The first
 		# 12 cm are free: a door only counts once you are 6 cm through it, so
 		# you are briefly past the old room's edge before the next takes over.
-		var out := Vector2(maxf(floor_rect.position.x - q.x, q.x - floor_rect.end.x),
-				maxf(floor_rect.position.y - q.y, q.y - floor_rect.end.y)).max(Vector2.ZERO).length()
+		var out := INF
+		for r in floors:
+			var d := Vector2(maxf(r.position.x - q.x, q.x - r.end.x),
+					maxf(r.position.y - q.y, q.y - r.end.y)).max(Vector2.ZERO).length()
+			out = minf(out, d)
 		deepest = maxf(deepest, out - 0.12)
-	for r: Rect2 in info.solids:
+	for r: Rect2 in solids:
 		var grown := r.grow(body_radius)
 		if grown.has_point(q):
 			var inside := minf(minf(q.x - grown.position.x, grown.end.x - q.x),
@@ -103,16 +117,30 @@ func depth_at(p: Vector3) -> float:
 	return clampf(deepest / full_dark_depth, 0.0, 1.0)
 
 
+func _visible_rooms() -> Array[Node3D]:
+	var rooms: Array[Node3D] = []
+	var current := RoomManager.current_room
+	if current != null:
+		rooms.append(current)
+	for id in RoomManager.room_ids():
+		var r := RoomManager.get_room(id)
+		# Active rooms only: portal previews make rooms visible but leave them disabled.
+		if r != null and r != current and r.visible and r.is_inside_tree() \
+				and r.process_mode != Node.PROCESS_MODE_DISABLED:
+			rooms.append(r)
+	return rooms
+
+
 func _collect(room: Node) -> Dictionary:
 	var solids: Array[Rect2] = []
-	var floor_rect := Rect2()
+	var floors: Array[Rect2] = []
 	for node in room.find_children("*", "MeshInstance3D", true, false):
 		var mi := node as MeshInstance3D
-		if mi.name == &"Floor":
-			floor_rect = _floor_rect(mi)
+		if String(mi.name).begins_with("Floor"):
+			floors.append(_floor_rect(mi))
 		elif mi.has_meta(&"solid"):
 			solids.append(_floor_rect(mi))
-	return {"solids": solids, "floor": floor_rect}
+	return {"solids": solids, "floors": floors}
 
 
 ## The box's footprint on the floor (global x, z).
