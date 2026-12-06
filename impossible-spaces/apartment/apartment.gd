@@ -1,7 +1,8 @@
 extends Node3D
 ## The whole apartment on one 2.5 x 2.5 m real floor. Owner: B (Narmeen),
 ## rooms and puzzle from Sofia's lobby prototype (C).
-## Run apartment.tscn (F6). Layout and stride curves: apartment/tools/build_apartment.gd.
+## The main scene (main.tscn, F5; also what the headset starts). Layout and stride curves:
+## apartment/tools/build_apartment.gd. The old rig test scene is tests/rig_test.tscn.
 ##
 ## Desktop keys: W A S D walk on the real floor, arrows turn, H debug HUD,
 ## F real-floor lines, P pick up / place / drop a portrait piece (or E + right

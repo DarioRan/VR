@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://main.tscn" id="1_main"]
+[ext_resource type="PackedScene" path="res://tests/rig_test.tscn" id="1_main"]
 [ext_resource type="PackedScene" path="res://connectors/portal.tscn" id="2_portal"]
 
 [node name="Main" instance=ExtResource("1_main")]

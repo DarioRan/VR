@@ -70,6 +70,10 @@ const _SCREEN_SHADER := preload("res://connectors/portal_screen.gdshader")
 
 ## Head movement per physics frame above this (metres) counts as a jump, not a step.
 const MAX_STEP := 0.75
+## You count as on a side only this far (metres) from the plane. Standing in a
+## doorway, the head wobbles across the plane; without this band every wobble
+## would swap rooms back and forth.
+const SIDE_BAND := 0.06
 
 var _last_side: float = 0.0
 var _last_local: Vector3 = Vector3.ZERO
@@ -104,11 +108,17 @@ func _ready() -> void:
 
 
 ## A portal switched off with process_mode (a closed door, or a door inside a
-## room that is not active) shows no preview, and forgets which side it saw.
+## room that is not active) shows no preview. When it switches on it takes the
+## side you are on right now (an old side would fake a crossing, and no side
+## would miss you stepping straight back out).
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_ENABLED or what == NOTIFICATION_DISABLED:
-		_last_side = 0.0  # its room was off: an old side would fake a crossing
+		_last_side = 0.0
 		if is_inside_tree():
+			var cam := get_viewport().get_camera_3d()
+			if what == NOTIFICATION_ENABLED and cam != null:
+				_last_local = to_local(cam.global_position)
+				_last_side = 1.0 if _last_local.z >= 0.0 else -1.0
 			Portal.update_all.call_deferred(get_tree())
 
 
@@ -198,7 +208,11 @@ func _physics_process(_delta: float) -> void:
 		return
 	var p := to_local(cam.global_position)
 	var in_opening := absf(p.x) <= opening_size.x * 0.5 and p.y >= -0.2 and p.y <= opening_size.y + 0.2
-	var side := signf(p.z)
+	var side := _last_side  # inside the band: keep the side we came from
+	if p.z > SIDE_BAND:
+		side = 1.0
+	elif p.z < -SIDE_BAND:
+		side = -1.0
 	# A jump (recenter, room cycling, stride change) is not walking through.
 	var walked := p.distance_to(_last_local) < MAX_STEP
 	_last_local = p
@@ -209,9 +223,7 @@ func _physics_process(_delta: float) -> void:
 				notify_crossed(true)
 			elif current.room_id == to_room and _is_two_way():
 				notify_crossed(false)
-	# Exactly on the plane: keep the side we came from.
-	if side != 0.0:
-		_last_side = side
+	_last_side = side
 
 
 func _on_room_entered(_room_id: StringName, _technique: int) -> void:

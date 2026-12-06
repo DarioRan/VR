@@ -35,7 +35,7 @@ func _last_log_row(logger: Node) -> PackedStringArray:
 
 
 func _initialize() -> void:
-	var main: Node3D = load("res://main.tscn").instantiate()
+	var main: Node3D = load("res://tests/rig_test.tscn").instantiate()
 	root.add_child(main)
 	await _wait_physics()
 
