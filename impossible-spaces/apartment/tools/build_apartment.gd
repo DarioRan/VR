@@ -58,6 +58,11 @@ var _north_map: Node  # a WarpRoom with the north curve, for real -> virtual z
 const GAIN_X := 1.44
 const NORTH_Z := [Vector2(0.0, 2.0), Vector2(0.2, 0.5)]
 const SOUTH_Z := [Vector2(0.0, 2.0), Vector2(1.25, 1.0)]
+## CORRIDOR layout, north rooms and corridors: no squeeze in the real south half
+## (gain 1, not 0.5). The booth then looks as deep as it is (1.35 m, not 0.78)
+## with its side door in view, and the lane is longer. Same gain 2 north of the
+## door line, so the south rooms' stubs still line up.
+const CORRIDOR_NORTH_Z := [Vector2(0.0, 2.0), Vector2(0.2, 1.0)]
 const SLOT_X := {&"L": -1.2, &"C": 0.0, &"R": 1.2}
 const HALF_W := 1.8      # 1.44 * 1.25
 const WALL_H := 2.7      # a bit taller: rooms feel less boxed in
@@ -81,14 +86,14 @@ const CORRIDORS := [
 	[&"corridor_main_bathroom", &"main_bathroom", &"bedroom", &"R", -1.0],
 	[&"corridor_bathroom", &"bathroom", &"living_room", &"L", 1.0],
 ]
-# Corridor geometry, real metres (+z south). Stub z -0.6..0, its side door
-# z -0.55..-0.15; booth z 0..1.25, its side door z 0.05..0.95; lane z -0.6..1.0,
-# 0.5 m wide. Virtual sizes follow from the stride curves.
-const STUB_Z := -0.6
-const STUB_DOOR := Vector2(-0.55, -0.15)
+# Corridor geometry, real metres (+z south). Stub z -0.85..0, its side door
+# z -0.75..-0.3; booth z 0..1.25, its side door z 0.05..0.95; lane z -0.85..1.0,
+# 0.65 m wide. Virtual sizes follow from the stride curves.
+const STUB_Z := -0.85
+const STUB_DOOR := Vector2(-0.75, -0.3)
 const BOOTH_DOOR := Vector2(0.05, 0.95)
 const LANE_END_Z := 1.0
-const LANE_W := 0.72     # virtual (0.5 m real)
+const LANE_W := 0.94     # virtual (0.65 m real)
 const CORRIDOR_WALL := Color(0.62, 0.6, 0.56)
 const CORRIDOR_FLOOR := Color(0.3, 0.28, 0.27)
 
@@ -132,6 +137,7 @@ func _initialize() -> void:
 	_save_layout(LAYOUT_DIR + "portal.tscn", 0, portal_rooms, [])
 
 	_mode = Mode.CORRIDOR
+	_north_map.set(&"z_gains", PackedVector2Array(CORRIDOR_NORTH_Z))
 	var corridor_rooms: Array[String] = []
 	for spec in _rooms():
 		var path: String = CORRIDOR_DIR + String(spec.id) + ".tscn"
@@ -145,6 +151,7 @@ func _initialize() -> void:
 		airlocks.append_array(_airlocks(c))
 	_save_layout(LAYOUT_DIR + "corridor.tscn", 1, corridor_rooms, airlocks)
 
+	_north_map.set(&"z_gains", PackedVector2Array(NORTH_Z))
 	_mode = Mode.HUB
 	var hub_rooms: Array[String] = []
 	for spec in _rooms():
@@ -280,7 +287,8 @@ func _build(spec: Dictionary) -> Node3D:
 	room.set(&"display_name", NAMES[spec.id])
 	room.set(&"gain_x", GAIN_X)
 	var north: bool = spec.north
-	room.set(&"z_gains", PackedVector2Array(NORTH_Z if north else SOUTH_Z))
+	var north_z := CORRIDOR_NORTH_Z if _mode == Mode.CORRIDOR else NORTH_Z
+	room.set(&"z_gains", PackedVector2Array(north_z if north else SOUTH_Z))
 	# Real floor used: north rooms all of it (main + alcove), south rooms the south half.
 	var z_real := Vector2(-1.25, 1.25) if north else Vector2(0.0, 1.25)
 	var z0: float = room.call(&"warp_z", z_real.x)
@@ -362,6 +370,8 @@ func _booth(room: Node3D, x: float, depth: float, c: Color, side: float = 0.0) -
 		if side != 0.0 and s == side:
 			var d := Vector2(_vz(BOOTH_DOOR.x), _vz(BOOTH_DOOR.y))
 			_wall_z_open(room, wname, wx, 0.0, depth, d, c)
+			# Readable from inside the booth: the way on is through this side.
+			_label(room, "CORRIDOR", Vector3(wx - s * 0.04, 2.35, (d.x + d.y) * 0.5), -90.0 * s, 0.0012)
 		else:
 			_box(room, wname, Vector3(WALL_T, WALL_H, depth),
 					Vector3(wx, WALL_H * 0.5, depth * 0.5), c)
@@ -591,7 +601,9 @@ func _stub(room: Node3D, x: float, side: float, c: Color, floor_c: Color) -> voi
 	var tag := _slot_name(x)
 	var l := _lines(x, side)
 	var z0 := _vz(STUB_Z)
-	_wall_z_open(room, "Stub%sDoorWall" % tag, l.a, z0, 0.0, Vector2(_vz(STUB_DOOR.x), _vz(STUB_DOOR.y)), c)
+	var sd := Vector2(_vz(STUB_DOOR.x), _vz(STUB_DOOR.y))
+	_wall_z_open(room, "Stub%sDoorWall" % tag, l.a, z0, 0.0, sd, c)
+	_label(room, "CORRIDOR", Vector3(l.a - side * 0.04, 2.35, (sd.x + sd.y) * 0.5), -90.0 * side, 0.0012)
 	_box(room, "Stub%sWall" % tag, Vector3(WALL_T, WALL_H, -z0), Vector3(l.b, WALL_H * 0.5, z0 * 0.5), c)
 	_wall_x(room, "Stub%sEnd" % tag, z0 - WALL_T * 0.5, l.b - side * WALL_T * 0.5, l.a + side * WALL_T * 0.5, c)
 	_box(room, "FloorStub%s" % tag, Vector3(DOOR.x, 0.05, -z0), Vector3(x, -0.025, z0 * 0.5), floor_c, false)
@@ -609,7 +621,7 @@ func _build_corridor(c: Array) -> Node3D:
 	room.set(&"room_id", id)
 	room.set(&"display_name", "Corridor (%s - %s)" % [NAMES[south], NAMES[north]])
 	room.set(&"gain_x", GAIN_X)
-	room.set(&"z_gains", PackedVector2Array(NORTH_Z))
+	room.set(&"z_gains", PackedVector2Array(CORRIDOR_NORTH_Z))
 	var spawn := Marker3D.new()
 	spawn.name = "Spawn"
 	_add(room, spawn)
@@ -639,7 +651,7 @@ func _build_corridor(c: Array) -> Node3D:
 			Vector3(lane_x, -0.025, (z0 + zl) * 0.5), CORRIDOR_FLOOR, false)
 	# Signs over the two side doors, readable from the lane
 	var yaw := 90.0 if side > 0 else -90.0
-	_label(room, NAMES[south].to_upper(), Vector3(l.a + side * 0.04, 2.35, _vz(-0.35)), yaw, 0.0014)
+	_label(room, NAMES[south].to_upper(), Vector3(l.a + side * 0.04, 2.35, _vz((STUB_DOOR.x + STUB_DOOR.y) * 0.5)), yaw, 0.0014)
 	_label(room, NAMES[north].to_upper(), Vector3(l.a + side * 0.04, 2.35, _vz(0.5)), yaw, 0.0014)
 	_set_owner(room, room)
 	return room
@@ -669,7 +681,7 @@ func _airlocks(c: Array) -> Array[Node]:
 	stub.set(&"zone", Rect2(real_x.x, STUB_Z, real_x.y, -STUB_Z))
 	stub.set(&"depth_sign", -1.0)
 	stub.set(&"room_depth", 0.18)
-	stub.set(&"corridor_depth", 0.3)
+	stub.set(&"corridor_depth", 0.4)
 	stub.add_child(_leaf("Outer", Vector3(x, 0, -WALL_T * 0.5), DOOR.x, 0.0), true)
 	var sd := Vector2(_vz(STUB_DOOR.x), _vz(STUB_DOOR.y))
 	stub.add_child(_leaf("Inner", Vector3(l.a, 0, (sd.x + sd.y) * 0.5), sd.y - sd.x, 90.0), true)

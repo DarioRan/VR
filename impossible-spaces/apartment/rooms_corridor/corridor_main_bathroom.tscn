@@ -7,43 +7,43 @@ albedo_color = Color(0.62, 0.6, 0.56, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_f1hax"]
 material = SubResource("StandardMaterial3D_qmsak")
-size = Vector3(0.06, 2.7, 0.09999998)
+size = Vector3(0.06, 2.7, 0.2)
 
 [sub_resource type="BoxMesh" id="BoxMesh_sqfmm"]
 material = SubResource("StandardMaterial3D_qmsak")
-size = Vector3(0.06, 2.7, 0.3)
+size = Vector3(0.06, 2.7, 0.6)
 
 [sub_resource type="BoxMesh" id="BoxMesh_iemj4"]
 material = SubResource("StandardMaterial3D_qmsak")
-size = Vector3(0.06, 0.6000001, 0.8)
+size = Vector3(0.06, 0.6000001, 0.9)
 
 [sub_resource type="BoxMesh" id="BoxMesh_t1vnq"]
 material = SubResource("StandardMaterial3D_qmsak")
-size = Vector3(0.06, 2.7, 0.090625)
+size = Vector3(0.06, 2.7, 0.09375)
 
 [sub_resource type="BoxMesh" id="BoxMesh_on83l"]
 material = SubResource("StandardMaterial3D_qmsak")
-size = Vector3(0.06, 2.7, 0.15)
+size = Vector3(0.06, 2.7, 0.30000004)
 
 [sub_resource type="BoxMesh" id="BoxMesh_chu5l"]
 material = SubResource("StandardMaterial3D_qmsak")
-size = Vector3(0.06, 0.6000001, 0.534375)
+size = Vector3(0.06, 0.6000001, 0.95624995)
 
 [sub_resource type="BoxMesh" id="BoxMesh_g6nn4"]
 material = SubResource("StandardMaterial3D_qmsak")
-size = Vector3(0.06, 2.7, 1.975)
+size = Vector3(0.06, 2.7, 3.05)
 
 [sub_resource type="BoxMesh" id="BoxMesh_h2yu0"]
 material = SubResource("StandardMaterial3D_qmsak")
-size = Vector3(0.06, 2.7, 1.85)
+size = Vector3(0.06, 2.7, 2.8)
 
 [sub_resource type="BoxMesh" id="BoxMesh_e2nmd"]
 material = SubResource("StandardMaterial3D_qmsak")
-size = Vector3(1.64, 2.7, 0.06)
+size = Vector3(1.86, 2.7, 0.06)
 
 [sub_resource type="BoxMesh" id="BoxMesh_x44ln"]
 material = SubResource("StandardMaterial3D_qmsak")
-size = Vector3(0.75, 2.7, 0.06)
+size = Vector3(0.97, 2.7, 0.06)
 
 [sub_resource type="BoxMesh" id="BoxMesh_gqcwo"]
 material = SubResource("StandardMaterial3D_qmsak")
@@ -58,103 +58,103 @@ albedo_color = Color(0.3, 0.28, 0.27, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_k1dqx"]
 material = SubResource("StandardMaterial3D_qwv2a")
-size = Vector3(0.8, 0.05, 1.2)
+size = Vector3(0.8, 0.05, 1.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_7hceh"]
 material = SubResource("StandardMaterial3D_qwv2a")
-size = Vector3(0.8, 0.05, 0.775)
+size = Vector3(0.8, 0.05, 1.35)
 
 [sub_resource type="BoxMesh" id="BoxMesh_jj04a"]
 material = SubResource("StandardMaterial3D_qwv2a")
-size = Vector3(0.72, 0.05, 1.85)
+size = Vector3(0.94, 0.05, 2.8)
 
-[node name="corridor_main_bathroom" type="Node3D" unique_id=703483731]
+[node name="corridor_main_bathroom" type="Node3D" unique_id=1833638258]
 script = ExtResource("1_jpb6m")
 gain_x = 1.44
-z_gains = PackedVector2Array(0, 2, 0.2, 0.5)
+z_gains = PackedVector2Array(0, 2, 0.2, 1)
 room_id = &"corridor_main_bathroom"
 display_name = "Corridor (Main Bathroom - Bedroom)"
-floor_size = Vector2(1.52, 1.975)
+floor_size = Vector2(1.74, 3.05)
 
-[node name="Spawn" type="Marker3D" parent="." unique_id=1771981366]
+[node name="Spawn" type="Marker3D" parent="." unique_id=2081678978]
 
-[node name="StubDoorWallA" type="MeshInstance3D" parent="." unique_id=1333634585]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.77, 1.35, -1.15)
+[node name="StubDoorWallA" type="MeshInstance3D" parent="." unique_id=1491598091]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.77, 1.35, -1.6)
 mesh = SubResource("BoxMesh_f1hax")
 metadata/solid = true
 
-[node name="StubDoorWallB" type="MeshInstance3D" parent="." unique_id=1344189874]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.77, 1.35, -0.15)
+[node name="StubDoorWallB" type="MeshInstance3D" parent="." unique_id=671116684]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.77, 1.35, -0.3)
 mesh = SubResource("BoxMesh_sqfmm")
 metadata/solid = true
 
-[node name="StubDoorWallTop" type="MeshInstance3D" parent="." unique_id=2027830047]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.77, 2.3999999, -0.70000005)
+[node name="StubDoorWallTop" type="MeshInstance3D" parent="." unique_id=1225580078]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.77, 2.3999999, -1.05)
 mesh = SubResource("BoxMesh_iemj4")
 
-[node name="BoothDoorWallA" type="MeshInstance3D" parent="." unique_id=1594929108]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.77, 1.35, 0.0453125)
+[node name="BoothDoorWallA" type="MeshInstance3D" parent="." unique_id=370735399]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.77, 1.35, 0.046875)
 mesh = SubResource("BoxMesh_t1vnq")
 metadata/solid = true
 
-[node name="BoothDoorWallB" type="MeshInstance3D" parent="." unique_id=1085766759]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.77, 1.35, 0.7)
+[node name="BoothDoorWallB" type="MeshInstance3D" parent="." unique_id=332703952]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.77, 1.35, 1.1999999)
 mesh = SubResource("BoxMesh_on83l")
 metadata/solid = true
 
-[node name="BoothDoorWallTop" type="MeshInstance3D" parent="." unique_id=148570630]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.77, 2.3999999, 0.3578125)
+[node name="BoothDoorWallTop" type="MeshInstance3D" parent="." unique_id=1173536323]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.77, 2.3999999, 0.571875)
 mesh = SubResource("BoxMesh_chu5l")
 
-[node name="VestibuleWall" type="MeshInstance3D" parent="." unique_id=546969899]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.63, 1.35, -0.2125)
+[node name="VestibuleWall" type="MeshInstance3D" parent="." unique_id=1749288477]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.63, 1.35, -0.175)
 mesh = SubResource("BoxMesh_g6nn4")
 metadata/solid = true
 
-[node name="LaneWall" type="MeshInstance3D" parent="." unique_id=225598081]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.049999993, 1.35, -0.275)
+[node name="LaneWall" type="MeshInstance3D" parent="." unique_id=1357409456]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.17, 1.35, -0.3)
 mesh = SubResource("BoxMesh_h2yu0")
 metadata/solid = true
 
-[node name="NorthEnd" type="MeshInstance3D" parent="." unique_id=740279233]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.84, 1.35, -1.23)
+[node name="NorthEnd" type="MeshInstance3D" parent="." unique_id=1108151815]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.73, 1.35, -1.73)
 mesh = SubResource("BoxMesh_e2nmd")
 metadata/solid = true
 
-[node name="LaneEnd" type="MeshInstance3D" parent="." unique_id=258438148]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.39499998, 1.35, 0.68)
+[node name="LaneEnd" type="MeshInstance3D" parent="." unique_id=1441101928]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.285, 1.35, 1.13)
 mesh = SubResource("BoxMesh_x44ln")
 metadata/solid = true
 
-[node name="BoothEnd" type="MeshInstance3D" parent="." unique_id=276996536]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 1.35, 0.805)
+[node name="BoothEnd" type="MeshInstance3D" parent="." unique_id=353042017]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 1.35, 1.38)
 mesh = SubResource("BoxMesh_gqcwo")
 metadata/solid = true
 
-[node name="DoorTop" type="MeshInstance3D" parent="." unique_id=57765034]
+[node name="DoorTop" type="MeshInstance3D" parent="." unique_id=1748717885]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 2.3999999, 0)
 mesh = SubResource("BoxMesh_f3gpu")
 
-[node name="FloorStub" type="MeshInstance3D" parent="." unique_id=1645701697]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, -0.025, -0.6)
+[node name="FloorStub" type="MeshInstance3D" parent="." unique_id=1262039581]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, -0.025, -0.85)
 mesh = SubResource("BoxMesh_k1dqx")
 
-[node name="FloorBooth" type="MeshInstance3D" parent="." unique_id=1936319150]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, -0.025, 0.3875)
+[node name="FloorBooth" type="MeshInstance3D" parent="." unique_id=1017260396]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, -0.025, 0.675)
 mesh = SubResource("BoxMesh_7hceh")
 
-[node name="FloorLane" type="MeshInstance3D" parent="." unique_id=266508058]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.41, -0.025, -0.275)
+[node name="FloorLane" type="MeshInstance3D" parent="." unique_id=1204465109]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.29999998, -0.025, -0.3)
 mesh = SubResource("BoxMesh_jj04a")
 
-[node name="Sign_MAIN_BATHROOM" type="Label3D" parent="." unique_id=935145732]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.73, 2.35, -0.7)
+[node name="Sign_MAIN_BATHROOM" type="Label3D" parent="." unique_id=178692679]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.73, 2.35, -1.05)
 pixel_size = 0.0014
 text = "MAIN BATHROOM"
 font_size = 64
 
-[node name="Sign_BEDROOM" type="Label3D" parent="." unique_id=1704494792]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.73, 2.35, 0.4)
+[node name="Sign_BEDROOM" type="Label3D" parent="." unique_id=1742726039]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.73, 2.35, 0.6)
 pixel_size = 0.0014
 text = "BEDROOM"
 font_size = 64
