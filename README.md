@@ -29,12 +29,13 @@ Team: Ahmed, Dario, Narmeen, Sofia. Plan and schedule: see the shared project pl
    | Action | Quest | Desktop simulator |
    |---|---|---|
    | Recenter on the taped square | hold left menu button 1 s (or Meta button) | R |
-   | Move, debug only (relative to where you look) | left stick | W A S D |
-   | Snap turn 30 degrees, debug only | right stick left/right | left/right arrows |
+   | Move, debug only, OFF by default (relative to where you look) | left stick | W A S D |
+   | Snap turn 30 degrees, debug only, OFF by default | right stick left/right | left/right arrows |
    | Cycle rooms, debug only | A button | Tab |
    | Show / hide the debug HUD, debug only | left X | H |
 
-   Joystick movement is for testing without walking and is off in release builds. It moves
+   Joystick movement is off: tick `enabled` on the `DebugLocomotion` node to test without walking
+   (never in release builds). It moves
    the whole play area, so it is logged once per session as `debug_locomotion_used`.
    Recentering undoes it. Settings are on the `DebugLocomotion` node in
    `core/xr_rig/xr_origin_3D.tscn`.

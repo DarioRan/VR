@@ -131,6 +131,8 @@ func _initialize() -> void:
 	var right_tracker := XRServer.get_tracker(&"right_hand") as XRPositionalTracker
 	_check(left_tracker != null and right_tracker != null, "controller trackers exist")
 	if left_tracker != null and right_tracker != null:
+		var loco := origin.get_node("DebugLocomotion")
+		loco.set(&"enabled", true)  # off in the game; the test turns it on
 		cam.position = Vector3(0.0, 1.7, 0.0)
 		await _wait_physics()
 		var start := cam.global_position
