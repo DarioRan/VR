@@ -32,7 +32,11 @@ extends Connector
 ##   B-04: clip what lies between the head and the portal plane, half resolution
 ##         on the Quest (preview_scale), render only while on screen.
 ##   B-06: an exit transform for portals whose two ends are at different spots.
-##   B-07: no flicker on the crossing frame (main camera near plane cuts the quad).
+##   B-07: done. Two causes of a white flash when stepping through: the head
+##         camera's near plane cut the screen quad, and a door that just switched
+##         on showed its preview texture before it had rendered once. The quad is
+##         now pushed back while the head is at the opening (_CROSS_PUSH), and a
+##         newly switched-on preview stays hidden until its first frame is drawn.
 
 enum Style { FRAME, MYSTIC, DOORWAY, AUTO }
 
@@ -85,6 +89,10 @@ const MAX_STEP := 0.75
 ## doorway, the head wobbles across the plane; without this band every wobble
 ## would swap rooms back and forth.
 const SIDE_BAND := 0.06
+## While the head is this close in front of the opening, the screen quad is moved
+## this far back so the main camera's near plane never cuts it (B-07).
+const _CROSS_ZONE := 0.35
+const _CROSS_PUSH := 0.2
 
 ## Turns the distance blur of all previews on/off (desktop: V in the apartment).
 static var blur_enabled: bool = true
@@ -99,6 +107,7 @@ var _material: ShaderMaterial
 var _sparks: GPUParticles3D
 var _open_tween: Tween
 var _style: Style  # style with AUTO resolved
+var _reveal_id: int = 0  # bumps each time the preview switches on
 
 
 func _init() -> void:
@@ -182,6 +191,12 @@ func _process(_delta: float) -> void:
 	var local := to_local(head.global_position)
 	var in_front := local.z >= 0.0
 	_material.set_shader_parameter(&"show_view", 1.0 if in_front else 0.0)
+	# B-07: keep the quad out of the near plane while stepping through. The image
+	# is sampled in screen space, so moving the quad back does not change it.
+	var at_opening := absf(local.x) <= opening_size.x * 0.5 + 0.1 \
+		and local.y <= opening_size.y + 0.2
+	var push := _CROSS_PUSH if in_front and at_opening and local.z < _CROSS_ZONE else 0.0
+	_screen.position.z = -push
 	_material.set_shader_parameter(&"blur", blur_amount(local) if blur_enabled else 0.0)
 
 
@@ -376,7 +391,10 @@ func _set_preview_layer(bit: int) -> void:
 	_camera.cull_mask = bit
 	_viewport.render_target_update_mode = (
 		SubViewport.UPDATE_ALWAYS if bit != 0 else SubViewport.UPDATE_DISABLED)
-	_screen.visible = bit != 0
+	if bit == 0:
+		_screen.visible = false
+	elif not was_on:
+		_reveal_after_render()
 	if _sparks != null:
 		_sparks.emitting = bit != 0
 	if bit != 0 and not was_on:
@@ -514,3 +532,17 @@ func _build_sparks() -> void:
 	_sparks.scale = Vector3(opening_size.x * 0.5 / radius, opening_size.y * 0.5 / radius, 1.0)
 	_sparks.visibility_aabb = AABB(Vector3(-2.0, -3.0, -1.0), Vector3(4.0, 5.0, 2.0))
 	add_child(_sparks)
+
+
+## B-07: show the screen only once the preview viewport has rendered a real frame;
+## until then its texture is empty or stale (the white flash at a door).
+func _reveal_after_render() -> void:
+	_screen.visible = false
+	_reveal_id += 1
+	var id := _reveal_id
+	for i in 2:
+		await RenderingServer.frame_post_draw
+		if not is_inside_tree():
+			return
+	if id == _reveal_id and _layer_bit != 0:
+		_screen.visible = true

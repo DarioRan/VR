@@ -9,7 +9,10 @@ extends Node3D
 ## seen only through Ahmed's portal window.
 ##
 ## Press keys by touching them with a hand (the rig's hand spheres, radius 0.1 m).
-## Desktop, debug builds: numpad digits, numpad Enter = OK, numpad . = clear.
+## "DEL" (bottom row) deletes the last digit.
+## A red dot shows where each hand would press, only while that hand is near the keypad.
+## Desktop, debug builds: numpad digits, numpad Enter = OK, numpad . = clear,
+## Backspace or numpad - = delete one digit.
 ##
 ## On success: sets flag `safe_open` in PuzzleState (once the autoload exists),
 ## emits `solved`, logs puzzle_solved {"id": "P2"}.
@@ -27,7 +30,10 @@ signal code_entered(ok: bool)
 ## Poke point in controller space.
 @export var poke_offset: Vector3 = Vector3.ZERO
 
-const KEYS: Array[String] = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "C", "0", "OK"]
+const KEYS: Array[String] = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "C", "0", "OK", "DEL"]
+## Index of the backspace key; it sits alone in the middle of a fifth row.
+const KEY_DEL := 12
+const KEY_ROWS := 5
 const KEY_SIZE := Vector3(0.045, 0.04, 0.015)
 const KEY_PITCH := Vector2(0.06, 0.05)
 ## The hand has to pull back this far past touching before it can press again.
@@ -36,6 +42,12 @@ const RELEASE_MARGIN := 0.03
 const OPEN_ANGLE_DEG := -90.0
 const COLOR_IDLE := Color(0.55, 1.0, 0.6)
 const COLOR_ERR := Color(1.0, 0.3, 0.25)
+## The pointer dot shows when the hand is this close in front of the keypad.
+const POINTER_RANGE := 0.35
+## and at most this far outside the key area (sideways / up-down).
+const POINTER_SIDE_MARGIN := 0.12
+const POINTER_RADIUS := 0.007
+const POINTER_COLOR := Color(1.0, 0.0, 0.0)
 
 var is_open: bool = false
 var entry: String = ""
@@ -44,6 +56,7 @@ var _controllers: Array[XRController3D] = []
 var _held: Dictionary = {}  # XRController3D -> true while touching the keypad
 var _key_meshes: Array[MeshInstance3D] = []
 var _message_timer: SceneTreeTimer
+var _pointers: Dictionary = {}  # XRController3D -> MeshInstance3D (red dot)
 
 @onready var _keypad: Node3D = $Keypad
 @onready var _display: Label3D = $Display
@@ -68,6 +81,9 @@ func press(key: String) -> void:
 	match key:
 		"C":
 			entry = ""
+		"DEL":
+			if entry.length() > 0:
+				entry = entry.left(entry.length() - 1)
 		"OK":
 			_submit()
 			return
@@ -82,6 +98,7 @@ func open() -> void:
 		return
 	is_open = true
 	entry = ""
+	_hide_pointers()
 	_display.text = "OPEN"
 	_display.modulate = COLOR_IDLE
 	var t := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
@@ -128,7 +145,7 @@ func _set_flag() -> void:
 func _key_center(i: int) -> Vector2:
 	@warning_ignore("integer_division")
 	var row := i / 3
-	var col := i % 3
+	var col := 1 if i == KEY_DEL else i % 3
 	return Vector2((1 - col) * KEY_PITCH.x, (1.5 - row) * KEY_PITCH.y)
 
 
@@ -179,13 +196,15 @@ func _on_node_added(node: Node) -> void:
 
 func _physics_process(_delta: float) -> void:
 	if is_open:
+		_hide_pointers()
 		return
 	for c in _controllers:
 		if not is_instance_valid(c):
 			continue
 		var p := _keypad.to_local(c.global_transform * poke_offset)
 		var front := -p.z  # distance in front of the keypad plane
-		var on_pad := absf(p.x) <= KEY_PITCH.x * 1.5 and absf(p.y) <= KEY_PITCH.y * 2.0
+		var on_pad := _on_pad(p)
+		_update_pointer(c, p, front, on_pad)
 		if _held.get(c, false):
 			if front > poke_radius + RELEASE_MARGIN or not on_pad:
 				_held[c] = false
@@ -196,6 +215,11 @@ func _physics_process(_delta: float) -> void:
 				_held[c] = true
 				c.trigger_haptic_pulse(&"haptic", 0.0, 0.4, 0.05, 0.0)
 				press(KEYS[k])
+	for c in _pointers.keys():
+		if not is_instance_valid(c):
+			if is_instance_valid(_pointers[c]):
+				_pointers[c].queue_free()
+			_pointers.erase(c)
 	_controllers = _controllers.filter(func(c: XRController3D) -> bool: return is_instance_valid(c))
 
 
@@ -211,3 +235,68 @@ func _unhandled_input(event: InputEvent) -> void:
 		press("OK")
 	elif k.keycode == KEY_KP_PERIOD:
 		press("C")
+	elif k.keycode == KEY_BACKSPACE or k.keycode == KEY_KP_SUBTRACT:
+		press("DEL")
+
+
+# --- Pointer ----------------------------------------------------------------
+
+## Top / bottom edges of the key area in keypad space (y).
+func _pad_top() -> float:
+	return 2.0 * KEY_PITCH.y
+
+
+func _pad_bottom() -> float:
+	return (1.5 - KEY_ROWS) * KEY_PITCH.y
+
+
+func _on_pad(p: Vector3) -> bool:
+	return absf(p.x) <= KEY_PITCH.x * 1.5 and p.y <= _pad_top() and p.y >= _pad_bottom()
+
+
+## Red dot on the keypad face, under the hand's poke point. Only near the pad.
+func _update_pointer(c: XRController3D, p: Vector3, front: float, on_pad: bool) -> void:
+	var near := front <= POINTER_RANGE and front > -poke_radius \
+		and absf(p.x) <= KEY_PITCH.x * 1.5 + POINTER_SIDE_MARGIN \
+		and p.y <= _pad_top() + POINTER_SIDE_MARGIN \
+		and p.y >= _pad_bottom() - POINTER_SIDE_MARGIN
+	var dot: MeshInstance3D = _pointers.get(c)
+	if not near:
+		if dot != null:
+			dot.visible = false
+		return
+	if dot == null:
+		dot = _make_pointer()
+		_pointers[c] = dot
+	# Sit just in front of the key faces; keys stick out KEY_SIZE.z towards -Z.
+	dot.position = Vector3(p.x, p.y, -KEY_SIZE.z - 0.003)
+	dot.visible = true
+	# Brighter / bigger when the press would land on a key.
+	dot.scale = Vector3.ONE * (1.4 if on_pad and _key_at(Vector2(p.x, p.y)) >= 0 else 1.0)
+
+
+func _make_pointer() -> MeshInstance3D:
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = POINTER_COLOR
+	mat.no_depth_test = true  # never hidden inside a key
+	mat.render_priority = 1
+	var sphere := SphereMesh.new()
+	sphere.radius = POINTER_RADIUS
+	sphere.height = POINTER_RADIUS * 2.0
+	sphere.radial_segments = 12
+	sphere.rings = 6
+	var dot := MeshInstance3D.new()
+	dot.name = "Pointer"
+	dot.mesh = sphere
+	dot.material_override = mat
+	dot.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	dot.visible = false
+	_keypad.add_child(dot)
+	return dot
+
+
+func _hide_pointers() -> void:
+	for dot in _pointers.values():
+		if is_instance_valid(dot):
+			dot.visible = false
