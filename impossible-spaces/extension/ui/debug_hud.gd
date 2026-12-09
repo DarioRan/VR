@@ -6,7 +6,7 @@ extends Node
 ## distance to the play-area edge, participant.
 ## It turns red when the head is within the boundary margin.
 ##
-## Toggle: X on the left controller (Y is the stride cap, A-07). Desktop: H
+## Toggle: X on the left controller. Desktop: H
 ## (or hold Q + 2 in the XR simulator).
 ## It attaches itself to the active camera, so it works in any scene
 ## (main, the room sandbox...) without editing the rig.
@@ -99,7 +99,7 @@ func _refresh(cam: Camera3D) -> void:
 		var stride := cam.get_parent().get_node_or_null(^"StrideScaler") as StrideScaler
 		if stride != null:
 			var g := stride.current_gain
-			room_text += "  (gain %.2f x %.2f, cap %.2f)" % [g.x, g.y, stride.max_gain]
+			room_text += "  (gain %.2f x %.2f)" % [g.x, g.y]
 		else:
 			var g := room.stride_gain
 			room_text += "  (gain %.2f x %.2f)" % [g.x, g.y]

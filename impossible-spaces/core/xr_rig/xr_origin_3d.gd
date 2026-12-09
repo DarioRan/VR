@@ -8,7 +8,6 @@ extends XROrigin3D
 ## Calibration: stand in the centre of the taped square, face the "front" edge,
 ## then hold the LEFT MENU button (three lines) for 1 s. Holding the Meta button
 ## (system recenter) does the same. Desktop: R.
-## Left Y button (desktop: G) cycles the stride gain cap for the pilot (A-07).
 
 signal recentered
 
@@ -39,7 +38,6 @@ func _ready() -> void:
 		print("Connecting XRSimulator")
 		var xr_simulator_scene := load("res://addons/xr-simulator/XRSimulator.tscn") as PackedScene
 		add_child(xr_simulator_scene.instantiate())
-	_left.button_pressed.connect(_on_left_button_pressed)
 
 
 func _on_session_begun() -> void:
@@ -75,13 +73,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		match event.keycode:
 			KEY_R:
 				recenter()
-			KEY_G:
-				_stride.cycle_gain_cap()
-
-
-func _on_left_button_pressed(action: String) -> void:
-	if action == "by_button":
-		_stride.cycle_gain_cap()
 
 
 ## Make the head's current floor position and facing the centre and front of

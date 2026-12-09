@@ -1,6 +1,6 @@
 class_name StrideScaler
 extends Node
-## Stride scaling (plan Section 6.6, tickets A-03, A-04, A-07). Owner: A. Child of XROrigin3D.
+## Stride scaling (plan Section 6.6, tickets A-03, A-04). Owner: A. Child of XROrigin3D.
 ##
 ## Virtual position = play-area centre + gain * physical position, per axis.
 ## With gain 2 one physical step moves you two virtual steps, so a 5 m room
@@ -14,14 +14,10 @@ extends Node
 ## new gain is applied in the dark, and it fades back (A-04).
 
 signal gain_changed(gain: Vector2)
-signal cap_changed(cap: float)
 
 @export var enabled: bool = true
 ## Global cap on top of each room's own max_stride_gain. The paper uses 2.0.
 @export var max_gain: float = 2.0
-## Caps to cycle through during the pilot (A-07). Known detection thresholds
-## are about 0.86 to 1.26 (Steinicke 2010).
-@export var gain_presets: Array[float] = [1.25, 1.5, 2.0]
 ## Jumps smaller than this (metres) are applied directly, larger ones behind a fade.
 @export var jump_threshold: float = 0.05
 @export var screen_fade: ScreenFade
@@ -56,17 +52,6 @@ func reset_base() -> void:
 ## The current stride offset is reapplied on top in the next physics frame.
 func transform_base(t: Transform3D) -> void:
 	_base = t * _base
-
-
-## Next preset cap (A-07). Returns the new cap.
-func cycle_gain_cap() -> float:
-	if gain_presets.is_empty():
-		return max_gain
-	var i := gain_presets.find(max_gain)
-	max_gain = gain_presets[(i + 1) % gain_presets.size()]
-	cap_changed.emit(max_gain)
-	EventLogger.log_event("stride_cap_changed", {"cap": max_gain})
-	return max_gain
 
 
 func target_gain() -> Vector2:
