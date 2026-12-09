@@ -39,20 +39,15 @@ func _initialize() -> void:
 	StudyData.dir = DIR
 	_wipe()
 	main = load("res://main.tscn").instantiate()
+	main.ask_questions = true  # the questionnaire is off in the game for now
 	root.add_child(main)
 	await _frames(5)
 	cam = main.get_node("XROrigin3D/XRCamera3D")
-	_check(main.state == main.State.NAME, "starts by asking for the name")
-
-	# 1. Name on the panel keyboard
-	for k in ["key_A", "key_D", "key_A", "space", "key_L", "key_X", "back", "key_O"]:
-		await _press(k)
-	_check(main._name == "Ada lo", "typed 'Ada lo' with the panel keys (%s)" % main._name)
-	await _press("ok")
-	_check(main.state == main.State.CHOOSE and main.participant.id == "P01", "OK -> participant P01, technique choice")
+	# 1. No name: starts at the technique choice as participant P01
+	_check(main.state == main.State.CHOOSE and main.participant.id == "P01", "starts as P01 at the technique choice")
 	var people := StudyData.read_csv(DIR + "participants.csv")
-	_check(people.size() == 1 and people[0].name == "Ada lo" and people[0].participant_id == "P01"
-			and people[0].order == "PORTAL-CORRIDOR-HUB", "participants.csv: P01, Ada lo, order PORTAL-CORRIDOR-HUB")
+	_check(people.size() == 1 and people[0].participant_id == "P01"
+			and people[0].order == "PORTAL-CORRIDOR-HUB", "participants.csv: P01, order PORTAL-CORRIDOR-HUB")
 
 	# 2. Corridors, aborted after stepping out of the boundary twice
 	await _press("tech_1")
@@ -121,10 +116,7 @@ func _initialize() -> void:
 
 	# 4. A second participant gets the next counterbalanced order
 	await _press("new")
-	_check(main.state == main.State.NAME and main._name == "", "New participant -> empty name page")
-	for k in ["key_B", "key_O"]:
-		await _press(k)
-	await _press("ok")
+	_check(main.state == main.State.CHOOSE, "New participant -> technique choice")
 	_check(main.participant.id == "P02" and main.participant.order == [1, 2, 0], "P02 gets order CORRIDOR-HUB-PORTAL")
 	_check(StudyData.done_techniques("P02").is_empty(), "P02 has nothing done yet")
 

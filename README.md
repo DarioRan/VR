@@ -29,7 +29,6 @@ Team: Ahmed, Dario, Narmeen, Sofia. Plan and schedule: see the shared project pl
    | Action | Quest | Desktop simulator |
    |---|---|---|
    | Recenter on the taped square | hold left menu button 1 s (or Meta button) | R |
-   | Cycle stride gain cap 1.25 / 1.5 / 2.0 (pilot) | left Y | G |
    | Move, debug only (relative to where you look) | left stick | W A S D |
    | Snap turn 30 degrees, debug only | right stick left/right | left/right arrows |
    | Cycle rooms, debug only | A button | Tab |

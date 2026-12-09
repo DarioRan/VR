@@ -86,7 +86,7 @@ Weekends are buffer only.
 | A-04 | Hide the view jump when the stride gain changes at a room swap (fade to black) | A | 3 Dec | Should | v0 |
 | A-05 | Boundary-hit detection and logging | A | 3 Dec | Must | v0 |
 | A-06 | Boundary warning: darken the view near the edge | A | 3 Dec | Should | v0 |
-| A-07 | Stride gain cap for the pilot (1.25 / 1.5 / 2.0, left Y button), logged | A | 7 Dec | Should | v0 |
+| A-07 | Stride gain cap for the pilot (1.25 / 1.5 / 2.0, left Y button), logged. Cut: the apartment's stride curves ignore the cap, and the study keeps one stride for all techniques | A | 7 Dec | Should | cut |
 | A-08 | Performance: 72 Hz, physics at display rate, foveation, MSAA 2x, `PerfMonitor` log; verify on the Quest | A | 7 Dec | Must | v0 |
 | A-09 | Build script `scripts/build_quest.sh`, final APK, tag `v1.0` (**M4**) | A | 9 Dec | Must | v0 |
 
@@ -160,6 +160,7 @@ Weekends are buffer only.
 
 Newest first. Format: `YYYY-MM-DD, name: what changed (files)`. Mention ticket IDs.
 
+- 2026-12-08, Ahmed: A-07 cut (see Decisions). Left Y still changes the cap shown in the HUD, but the apartment does not use it.
 - 2026-12-06, Narmeen: **user study app + corridor and hub apartments** (branch
   `feature/study-techniques`, see `STUDY.md`). The same apartment built 3 ways by
   `apartment/tools/build_apartment.gd`: `apartment/layouts/portal.tscn` (as before),
@@ -382,6 +383,7 @@ Proposals for the project. Status: `proposed`, `accepted`, `later`, `rejected`.
 
 What we agreed on, so nobody has to ask again.
 
+- 2026-12-08: the study keeps the apartment's stride as built (x gain 1.44, z curve up to 2.0 at the door line, as in the paper), the same for portals, corridors and hub. No gain-cap comparison (A-07 cut). Change the stride only for all three layouts together, agreed with Narmeen.
 - 2026-11-25: extension = real-estate walkthrough as the core, puzzle layer on top.
 - 2026-11-25: target = Meta Quest standalone; no AI component.
 - 2026-11-25: joystick movement is a debug tool only; the experience uses natural walking.

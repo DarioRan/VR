@@ -81,14 +81,6 @@ func _initialize() -> void:
 	rm.activate(&"room_02")
 	await _wait_physics(1)
 
-	# Pilot gain caps (A-07): 2.0 -> 1.25 -> 1.5 -> 2.0
-	_check(is_equal_approx(stride.cycle_gain_cap(), 1.25), "gain cap cycles to 1.25")
-	await _wait_physics(1)
-	_check(is_equal_approx(stride.current_gain.x, 1.25), "cap limits room_02 gain to 1.25")
-	stride.cycle_gain_cap()
-	stride.cycle_gain_cap()
-	_check(is_equal_approx(stride.max_gain, 2.0), "gain cap cycles back to 2.0")
-	await _wait_physics(1)
 
 	# Footprint shows the scaled play area
 	var footprint: Node3D = main.get_node("PlayAreaOutline")
@@ -192,8 +184,8 @@ func _initialize() -> void:
 	var label := cam.get_node_or_null("DebugHud") as Label3D
 	_check(label != null and label.visible, "HUD label is attached to the camera")
 	_check(hud.get_text().contains("room_01") and hud.get_text().contains("P07")
-		and hud.get_text().contains("cap 2.00"),
-		"HUD shows room, gain cap and participant (%s)" % hud.get_text().replace("\n", " | "))
+		and hud.get_text().contains("gain "),
+		"HUD shows room, gain and participant (%s)" % hud.get_text().replace("\n", " | "))
 	cam.position = Vector3(1.15, 1.7, 0.0)
 	hud.toggle()
 	hud.toggle()  # off and on again forces a refresh
@@ -205,7 +197,7 @@ func _initialize() -> void:
 	await process_frame
 	await process_frame
 	_check(not label.visible, "HUD toggles off")
-	# Left X toggles it on the Quest; left Y is the stride cap and leaves it alone.
+	# Left X toggles it on the Quest; left Y does nothing.
 	var left := XRServer.get_tracker(&"left_hand") as XRPositionalTracker
 	if left != null:
 		left.set_input("ax_button", true)
@@ -213,13 +205,11 @@ func _initialize() -> void:
 		await process_frame
 		await process_frame
 		_check(label.visible, "left X toggles the HUD")
-		var cap_before: float = stride.max_gain
 		left.set_input("by_button", true)
 		left.set_input("by_button", false)
 		await process_frame
 		await process_frame
 		_check(label.visible, "left Y does not toggle the HUD")
-		stride.max_gain = cap_before  # Y cycled the cap: put it back
 	else:
 		hud.toggle()
 
