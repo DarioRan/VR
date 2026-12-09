@@ -9,7 +9,9 @@ extends Node3D
 ##                the portrait), then Start. (desktop: Enter)
 ##   4. TRIAL     the apartment in that technique: open the 5 safes, bring the 5
 ##                pieces to the portrait. Ends when the portrait is complete.
-##                Abort: hold the right B button 2 s (desktop: End).
+##                Abort to the questions: desktop End.
+## Restart at any time: hold the right B button 1 s (desktop: Home). Drops the
+## running trial (not saved) and goes back to 1 (NAME) in the start space.
 ##   5. QUESTIONS 8 statements, 1 (strongly disagree) to 5 (strongly agree)
 ##                (desktop: 1-5). Then the trial is saved and you are back at 2.
 ## Data: study/study_data.gd (CSV files in user://study/), measures:
@@ -56,7 +58,10 @@ var _question := 0
 var _answers := {}
 var _metrics := {}
 var _started := ""
-var _abort_hold := 0.0
+var _restart_hold := 0.0
+var _restart_armed := true  # release B before the next restart can trigger
+## Seconds to hold the right B button to restart.
+const RESTART_HOLD := 1.0
 
 @onready var _origin: XROrigin3D = $XROrigin3D
 @onready var _camera: XRCamera3D = $XROrigin3D/XRCamera3D
@@ -238,7 +243,6 @@ func begin_trial() -> Node:
 		stride.call(&"reset_base")
 	_menu.visible = false
 	_panel.visible = false
-	_abort_hold = 0.0
 	layout = (load(LAYOUTS[technique]) as PackedScene).instantiate()
 	_world.add_child(layout)
 	_fade.call(&"clear_cache")
@@ -296,6 +300,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return
+	if key.keycode == KEY_HOME:
+		restart()
+		get_viewport().set_input_as_handled()
+		return
 	match state:
 		State.NAME:
 			if key.keycode >= KEY_A and key.keycode <= KEY_Z:
@@ -327,17 +335,47 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	_check_restart_button(delta)
 	if state != State.TRIAL:
 		_keep_panel_comfortable()
-		return
-	# Headset abort: hold the right B button for 2 s.
+
+
+## Hold the right B button RESTART_HOLD seconds: restart().
+func _check_restart_button(delta: float) -> void:
 	var right := _origin.get_node_or_null(^"RightHand") as XRController3D
-	if right != null and right.is_button_pressed(&"by_button"):
-		_abort_hold += delta
-		if _abort_hold >= 2.0:
-			end_trial(false)
-	else:
-		_abort_hold = 0.0
+	if right == null or not right.is_button_pressed(&"by_button"):
+		_restart_hold = 0.0
+		_restart_armed = true
+		return
+	if not _restart_armed:
+		return
+	_restart_hold += delta
+	if _restart_hold >= RESTART_HOLD:
+		_restart_armed = false
+		restart()
+
+
+## Back to the very start: drop any running trial (not saved), clear the name,
+## and show the start space (green circle) with the name page.
+func restart() -> void:
+	if state == State.TRIAL:
+		_recorder.stop(false)
+		EventLogger.log_event("trial_end", {"technique": StudyData.TECHNIQUES[technique],
+				"completed": false, "restarted": true})
+	EventLogger.log_event("restart", {"from": State.keys()[state]})
+	if layout != null:
+		layout.queue_free()
+		layout = null
+	RoomManager.current_room = null
+	var stride := _origin.get_node_or_null(^"StrideScaler")
+	if stride != null and stride.has_method(&"reset_base"):
+		stride.call(&"reset_base")
+	_name = ""
+	_answers = {}
+	_question = 0
+	_menu.visible = true
+	_panel.visible = true
+	_show_name()
 
 
 # ------------------------------------------------------------------ helpers
