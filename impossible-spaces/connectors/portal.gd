@@ -250,9 +250,14 @@ func _physics_process(_delta: float) -> void:
 	var p := to_local(cam.global_position)
 	var in_opening := absf(p.x) <= opening_size.x * 0.5 and p.y >= -0.2 and p.y <= opening_size.y + 0.2
 	var side := _last_side  # inside the band: keep the side we came from
+	# Entering (front to back) switches as soon as the head passes the plane:
+	# waiting SIDE_BAND behind it showed the old room's empty space behind the
+	# door for a moment (a full-view white or grey flash). The band is kept on
+	# the front side only, so a wobble cannot swap back: after the switch, the
+	# door in the new room needs SIDE_BAND before it counts you as gone back.
 	if p.z > SIDE_BAND:
 		side = 1.0
-	elif p.z < -SIDE_BAND:
+	elif p.z < 0.0 and (_last_side > 0.0 or p.z < -SIDE_BAND):
 		side = -1.0
 	# A jump (recenter, room cycling, stride change) is not walking through.
 	var walked := p.distance_to(_last_local) < MAX_STEP
