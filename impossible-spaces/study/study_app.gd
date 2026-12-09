@@ -51,8 +51,9 @@ var participant: Dictionary = {}
 var technique := 0
 var layout: Node = null
 var last_result: Dictionary = {}
-## Questionnaire after each trial. Off for now: the trial is saved with empty
-## answers and you go straight back to the technique choice. Turn on to ask again.
+## Questionnaire after each trial. Off for now: nothing is saved (the
+## questionnaire is filled in on paper) and you go straight back to the
+## technique choice. Turn on to ask again; the trial is then saved with answers.
 @export var ask_questions := false
 ## Tests: keep the apartment loaded when the portrait is complete.
 var end_on_finish := true
@@ -227,8 +228,7 @@ func end_trial(completed: bool) -> void:
 	if ask_questions:
 		_show_question(0)
 	else:
-		_save_trial()
-		_show_choose("Saved, thank you!")
+		_show_choose("Done, thank you!")
 
 
 ## Answer the current question (1..5).
