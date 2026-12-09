@@ -2,7 +2,8 @@ extends Node3D
 ## The study app: main.tscn's root. Owner: B (Narmeen).
 ##
 ## Flow per participant:
-##   1. NAME      type your name on the panel keyboard (desktop: just type, Enter)
+##   1. (no name) each new participant gets the next id (P01, P02...) and its
+##                counterbalanced order automatically.
 ##   2. CHOOSE    pick a technique: Portals, Corridors or Central hub. The panel
 ##                suggests a counterbalanced order (study_data.gd ORDERS).
 ##   3. READY     walk to the green circle (the lobby's start spot, in front of
@@ -11,7 +12,8 @@ extends Node3D
 ##                pieces to the portrait. Ends when the portrait is complete.
 ##                Abort to the questions: desktop End.
 ## Restart at any time: hold the right B button 1 s (desktop: Home). Drops the
-## running trial (not saved) and goes back to 1 (NAME) in the start space.
+## running trial (not saved) and goes back to 2 (CHOOSE) in the start space,
+## same participant.
 ##   5. QUESTIONS 8 statements, 1 (strongly disagree) to 5 (strongly agree)
 ##                (desktop: 1-5). Then the trial is saved and you are back at 2.
 ## Data: study/study_data.gd (CSV files in user://study/), measures:
@@ -41,11 +43,10 @@ const QUESTIONS := [
 	["q_enjoy", "I enjoyed walking through the apartment."],
 ]
 const LIKERT := ["1\nStrongly disagree", "2\nDisagree", "3\nNeutral", "4\nAgree", "5\nStrongly agree"]
-const KEY_ROWS := ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"]
 
-enum State { NAME, CHOOSE, READY, TRIAL, QUESTIONS }
+enum State { CHOOSE, READY, TRIAL, QUESTIONS }
 
-var state: State = State.NAME
+var state: State = State.CHOOSE
 var participant: Dictionary = {}
 var technique := 0
 var layout: Node = null
@@ -53,7 +54,6 @@ var last_result: Dictionary = {}
 ## Tests: keep the apartment loaded when the portrait is complete.
 var end_on_finish := true
 
-var _name := ""
 var _question := 0
 var _answers := {}
 var _metrics := {}
@@ -90,34 +90,10 @@ func _ready() -> void:
 	if not _headset_running():
 		_camera.position = Vector3(0.0, 1.43, 0.3)
 		_camera.rotation = Vector3.ZERO
-	_show_name.call_deferred()
+	_new_participant.call_deferred()
 
 
 # ------------------------------------------------------------------ pages
-
-func _show_name() -> void:
-	state = State.NAME
-	_menu.visible = true
-	_panel.visible = true
-	var buttons := []
-	var key := Vector2(0.085, 0.075)
-	for r in KEY_ROWS.size():
-		var row: String = KEY_ROWS[r]
-		var y := 0.03 - r * 0.092
-		var x0 := -(row.length() - 1) * 0.095 * 0.5 - (0.05 if r == 2 else 0.0)
-		for i in row.length():
-			buttons.append({"id": "key_" + row[i], "text": row[i], "pos": Vector2(x0 + i * 0.095, y), "size": key})
-	buttons.append({"id": "back", "text": "Del", "pos": Vector2(0.38, 0.03 - 2 * 0.092), "size": Vector2(0.13, 0.075)})
-	buttons.append({"id": "space", "text": "Space", "pos": Vector2(-0.12, -0.26), "size": Vector2(0.45, 0.075)})
-	buttons.append({"id": "ok", "text": "OK", "pos": Vector2(0.3, -0.26), "size": Vector2(0.22, 0.075),
-			"enabled": not _name.strip_edges().is_empty()})
-	_panel.show_page("Welcome!", _name_text(), buttons)
-	_panel.place_in_front(_camera)
-
-
-func _name_text() -> String:
-	return "Please type your name:\n%s_" % _name
-
 
 func _show_choose(message: String = "") -> void:
 	state = State.CHOOSE
@@ -146,7 +122,7 @@ func _show_choose(message: String = "") -> void:
 	if done.size() == 3:
 		body = "%sAll three done, thank you! Take the headset off,\nor press New participant." % (
 				message + "\n" if message != "" else "")
-	_panel.show_page("Hello %s (%s)" % [participant.name, participant.id], body, buttons)
+	_panel.show_page("Participant %s" % participant.id, body, buttons)
 	_panel.place_in_front(_camera)
 
 
@@ -180,23 +156,12 @@ func _show_question(i: int) -> void:
 
 func _on_pressed(id: String) -> void:
 	match state:
-		State.NAME:
-			if id.begins_with("key_"):
-				_type(id.substr(4))
-			elif id == "space":
-				_type(" ")
-			elif id == "back":
-				_backspace()
-			elif id == "ok":
-				_confirm_name()
 		State.CHOOSE:
 			if id.begins_with("tech_"):
 				technique = int(id.substr(5))
 				_show_ready()
 			elif id == "new":
-				_name = ""
-				participant = {}
-				_show_name()
+				_new_participant()
 		State.READY:
 			if id == "start":
 				if _in_start_circle() or not _headset_running():
@@ -210,22 +175,9 @@ func _on_pressed(id: String) -> void:
 				answer(int(id.substr(7)))
 
 
-func _type(ch: String) -> void:
-	if _name.length() >= 24:
-		return
-	_name += ch if _name.is_empty() else ch.to_lower()
-	_show_name()
-
-
-func _backspace() -> void:
-	_name = _name.left(-1)
-	_show_name()
-
-
-func _confirm_name() -> void:
-	if _name.strip_edges().is_empty():
-		return
-	participant = StudyData.add_participant(_name)
+## A new participant: next id and counterbalanced order, no name.
+func _new_participant() -> void:
+	participant = StudyData.add_participant("")
 	EventLogger.set_participant(participant.id)
 	_show_choose()
 
@@ -305,15 +257,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	match state:
-		State.NAME:
-			if key.keycode >= KEY_A and key.keycode <= KEY_Z:
-				_type(char(key.keycode))
-			elif key.keycode == KEY_SPACE:
-				_type(" ")
-			elif key.keycode == KEY_BACKSPACE:
-				_backspace()
-			elif key.keycode == KEY_ENTER or key.keycode == KEY_KP_ENTER:
-				_confirm_name()
 		State.CHOOSE:
 			if key.keycode >= KEY_1 and key.keycode <= KEY_3:
 				_on_pressed("tech_%d" % (key.keycode - KEY_1))
@@ -370,12 +313,14 @@ func restart() -> void:
 	var stride := _origin.get_node_or_null(^"StrideScaler")
 	if stride != null and stride.has_method(&"reset_base"):
 		stride.call(&"reset_base")
-	_name = ""
 	_answers = {}
 	_question = 0
 	_menu.visible = true
 	_panel.visible = true
-	_show_name()
+	if participant.is_empty():
+		_new_participant()
+	else:
+		_show_choose()
 
 
 # ------------------------------------------------------------------ helpers
