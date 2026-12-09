@@ -41,13 +41,13 @@ func _on_entered(id: StringName, _t) -> void:
 func _south_to_north(cid: StringName) -> void:
 	var c: Array = CORRIDORS[cid]
 	var sx: float = SX[c[2]]
-	var lane: float = sx + c[3] * 0.55
+	var lane: float = sx + c[3] * 0.64
 	await _walk(Vector2(sx, 0.3))
 	tracking = true
 	await _walk(Vector2(sx, -0.1), 15)
-	await _walk(Vector2(sx, -0.45), 15)
+	await _walk(Vector2(sx, -0.6), 15)
 	_check(await _wait_room(cid), "%s -> %s (behind closed doors)" % [c[0], cid])
-	await _walk(Vector2(lane, -0.35), 15)
+	await _walk(Vector2(lane, -0.55), 15)
 	await _walk(Vector2(lane, 0.6), 40)
 	await _walk(Vector2(sx, 0.6), 15)
 	await _walk(Vector2(sx, 0.15), 15)
@@ -60,14 +60,14 @@ func _south_to_north(cid: StringName) -> void:
 func _north_to_south(cid: StringName) -> void:
 	var c: Array = CORRIDORS[cid]
 	var sx: float = SX[c[2]]
-	var lane: float = sx + c[3] * 0.55
+	var lane: float = sx + c[3] * 0.64
 	await _walk(Vector2(sx, -0.4))
 	tracking = true
 	await _walk(Vector2(sx, 0.6), 35)
 	_check(await _wait_room(cid), "%s -> %s (behind closed doors)" % [c[1], cid])
 	await _walk(Vector2(lane, 0.6), 15)
-	await _walk(Vector2(lane, -0.35), 40)
-	await _walk(Vector2(sx, -0.45), 15)
+	await _walk(Vector2(lane, -0.55), 40)
+	await _walk(Vector2(sx, -0.6), 15)
 	await _walk(Vector2(sx, -0.1), 15)
 	_check(await _wait_room(c[0]), "%s -> %s" % [cid, c[0]])
 	await _walk(Vector2(sx, 0.3), 20)

@@ -38,6 +38,15 @@ lane:
 
 There are 5 corridors and 10 airlocks (`apartment/corridor/airlock.gd`, `apartment/door_leaf.gd`).
 
+Sizes on the real floor:
+- **Lane:** 0.65 m wide, from 0.85 m north of the door line to 1.0 m south of it.
+- **Lobby-side booth:** 0.85 m deep.
+- **Room-side booth:** 1.25 m deep.
+
+In this house the rooms beyond the lobby don't squeeze your steps in the back half of the floor
+(the portal house does). So the room-side booth looks its real depth, about 1.35 m, with its
+side door, marked CORRIDOR, in view.
+
 ### Central hub in our apartment (`apartment/layouts/hub.tscn`)
 
 - The lobby is the hub: the real south half of the floor, with **5 doors**. From left to right:
