@@ -10,8 +10,8 @@ extends Node3D
 ##                the portrait), then Start. (desktop: Enter)
 ##   4. TRIAL     the apartment in that technique: open the 5 safes, bring the 5
 ##                pieces to the portrait. Ends when the portrait is complete.
-##                Abort to the questions: desktop End.
-## Restart at any time: hold the right B button 1 s (desktop: Home). Drops the
+##                Abort: hold the right B button 2 s (desktop: End).
+## Restart at any time: hold the right A button 1 s (desktop: Home). Drops the
 ## running trial (not saved) and goes back to 2 (CHOOSE) in the start space,
 ## same participant.
 ##   5. QUESTIONS 8 statements, 1 (strongly disagree) to 5 (strongly agree)
@@ -58,9 +58,10 @@ var _question := 0
 var _answers := {}
 var _metrics := {}
 var _started := ""
+var _abort_hold := 0.0
 var _restart_hold := 0.0
-var _restart_armed := true  # release B before the next restart can trigger
-## Seconds to hold the right B button to restart.
+var _restart_armed := true  # release A before the next restart can trigger
+## Seconds to hold the right A button to restart.
 const RESTART_HOLD := 1.0
 
 @onready var _origin: XROrigin3D = $XROrigin3D
@@ -196,6 +197,7 @@ func begin_trial() -> Node:
 	_menu.visible = false
 	_panel.visible = false
 	layout = (load(LAYOUTS[technique]) as PackedScene).instantiate()
+	_abort_hold = 0.0
 	_world.add_child(layout)
 	_fade.call(&"clear_cache")
 	if end_on_finish:
@@ -281,12 +283,21 @@ func _process(delta: float) -> void:
 	_check_restart_button(delta)
 	if state != State.TRIAL:
 		_keep_panel_comfortable()
+		return
+	# Headset abort: hold the right B button for 2 s.
+	var right := _origin.get_node_or_null(^"RightHand") as XRController3D
+	if right != null and right.is_button_pressed(&"by_button"):
+		_abort_hold += delta
+		if _abort_hold >= 2.0:
+			end_trial(false)
+	else:
+		_abort_hold = 0.0
 
 
-## Hold the right B button RESTART_HOLD seconds: restart().
+## Hold the right A button RESTART_HOLD seconds: restart().
 func _check_restart_button(delta: float) -> void:
 	var right := _origin.get_node_or_null(^"RightHand") as XRController3D
-	if right == null or not right.is_button_pressed(&"by_button"):
+	if right == null or not right.is_button_pressed(&"ax_button"):
 		_restart_hold = 0.0
 		_restart_armed = true
 		return
