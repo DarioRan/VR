@@ -39,6 +39,7 @@ func _initialize() -> void:
 	StudyData.dir = DIR
 	_wipe()
 	main = load("res://main.tscn").instantiate()
+	main.ask_questions = true  # the questionnaire is off in the game for now
 	root.add_child(main)
 	await _frames(5)
 	cam = main.get_node("XROrigin3D/XRCamera3D")

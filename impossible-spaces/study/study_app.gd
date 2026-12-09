@@ -14,7 +14,7 @@ extends Node3D
 ## Restart at any time: hold the right A button 1 s (desktop: Home). Drops the
 ## running trial (not saved) and goes back to 2 (CHOOSE) in the start space,
 ## same participant.
-##   5. QUESTIONS 8 statements, 1 (strongly disagree) to 5 (strongly agree)
+##   5. QUESTIONS (off for now, see ask_questions) 8 statements, 1 (strongly disagree) to 5 (strongly agree)
 ##                (desktop: 1-5). Then the trial is saved and you are back at 2.
 ## Data: study/study_data.gd (CSV files in user://study/), measures:
 ## study/study_recorder.gd, every event: EventLogger (user://logs/).
@@ -51,6 +51,9 @@ var participant: Dictionary = {}
 var technique := 0
 var layout: Node = null
 var last_result: Dictionary = {}
+## Questionnaire after each trial. Off for now: the trial is saved with empty
+## answers and you go straight back to the technique choice. Turn on to ask again.
+@export var ask_questions := false
 ## Tests: keep the apartment loaded when the portrait is complete.
 var end_on_finish := true
 
@@ -221,7 +224,11 @@ func end_trial(completed: bool) -> void:
 	_answers = {}
 	_menu.visible = true
 	_panel.visible = true
-	_show_question(0)
+	if ask_questions:
+		_show_question(0)
+	else:
+		_save_trial()
+		_show_choose("Saved, thank you!")
 
 
 ## Answer the current question (1..5).
@@ -232,6 +239,13 @@ func answer(value: int) -> void:
 	if _question + 1 < QUESTIONS.size():
 		_show_question(_question + 1)
 		return
+	_save_trial()
+	EventLogger.log_event("questionnaire_done", {"technique": StudyData.TECHNIQUES[technique]})
+	_show_choose("Saved, thank you!")
+
+
+## Saves the trial's measures and any answers (empty when not asked).
+func _save_trial() -> void:
 	var done := StudyData.done_techniques(participant.id)
 	var row := {
 		"participant_id": participant.id,
@@ -244,8 +258,6 @@ func answer(value: int) -> void:
 		row[q[0]] = _answers.get(q[0], "")
 	StudyData.save_result(row)
 	last_result = row
-	EventLogger.log_event("questionnaire_done", {"technique": StudyData.TECHNIQUES[technique]})
-	_show_choose("Saved, thank you!")
 
 
 # ------------------------------------------------------------------ input
