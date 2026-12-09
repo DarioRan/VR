@@ -10,10 +10,13 @@ extends Node
 ## exports, and the first use per session is logged ("debug_locomotion_used")
 ## so pilot data recorded with it can be spotted.
 ##
+## OFF by default: the thumbsticks do nothing (natural walking only). Set
+## `enabled` on the DebugLocomotion node to use it again while debugging.
+##
 ## It moves the whole play area through the virtual world. Since StrideScaler
 ## rewrites the origin every physics frame, movement goes through its base.
 
-@export var enabled: bool = true
+@export var enabled: bool = false
 ## Turn off automatically in release exports.
 @export var only_in_debug_builds: bool = true
 @export var move_speed: float = 1.5          # metres per second
