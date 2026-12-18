@@ -14,8 +14,21 @@ func configure(id: StringName, index: int) -> void:
 	var sprite := Sprite3D.new()
 	sprite.texture = crop
 	sprite.pixel_size = 0.002
-	sprite.double_sided = true
+	# Drawing only on the front (+Z). The back is a plain grey card, so once the
+	# piece snaps in, the grey side faces the frame and the drawing faces the player.
+	sprite.double_sided = false
 	add_child(sprite)
+	var back := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(width, IMAGE.get_height()) * sprite.pixel_size
+	back.mesh = quad
+	var grey := StandardMaterial3D.new()
+	grey.albedo_color = Color(0.45, 0.45, 0.45)
+	grey.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	back.material_override = grey
+	# A QuadMesh faces +Z; turn it round so it faces -Z, just behind the drawing.
+	back.transform = Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, -0.001))
+	add_child(back)
 
 func _physics_process(_dt: float) -> void:
 	if fixed:
